@@ -4,7 +4,7 @@
 // TRIANGLE_STRIP/TRIANGLE_FAN geometry to plain TRIANGLES. Not used for
 // glTF files exported in the default TRIANGLES mode (e.g. a Blender export),
 // but GLTFLoader.js imports it unconditionally, so it must exist.
-import { TrianglesDrawMode, TriangleFanDrawMode, TriangleStripDrawMode } from 'three';
+import { TrianglesDrawMode, TriangleFanDrawMode, TriangleStripDrawMode } from './three.module.js';
 
 function toTrianglesDrawMode(geometry, drawMode) {
   if (drawMode === TrianglesDrawMode) {

@@ -1,0 +1,16 @@
+{
+  "name": "Gamble — Try not to Handle",
+  "short_name": "Gamble",
+  "description": "Try not to Handle — physically simulated 3D dice, rolled right in your browser.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#131313",
+  "background_color": "#131313",
+  "icons": [
+    { "src": "/icons/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

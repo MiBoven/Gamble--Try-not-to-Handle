@@ -1,0 +1,46 @@
+# Changelog
+
+### 0.4.0 — 2026-12-17 — Michels Apps look
+- Header as in the other Michels Apps: logo, name and tagline, fullscreen button and a menu with Light/Dark mode, Help and About (version, licences, link to Michels Apps); the footer is gone
+- Logo and icons (favicon, Apple touch icon, Android icons) in `icons/`, `favicon.ico` at the root
+- Link preview: Open Graph / Twitter tags with a 1200 × 630 picture (`icons/og-image.png`) and description
+- Installable app with offline support: `manifest.json` and a service worker (`sw.js`) — app files stay fresh, three.js, cannon-es and the die model are kept in a cache of their own; a bar offers *Reload* when a new version took over
+- `meta.json` for the Michels Apps overview, `_headers` and `netlify.toml` (security headers, CSP: everything from this site only)
+- `vendor/GLTFLoader.js` and `vendor/BufferGeometryUtils.js` now import `./three.module.js` directly, so the inline import map is no longer needed (it would be blocked by the CSP)
+- Fixed: the *Statistics* header button had lost its style (broken CSS rule)
+
+### 0.3.0
+- "Number of dice" control moved directly below the Throw button
+- Added **roll speed** option (Slow / Normal / Fast)
+- Dice now spawn on a spaced grid so they never overlap on launch
+- Dice that fly off the tray are automatically re-rolled with an on-screen notice, instead of being lost
+- Added a **camera animation** option (on by default) that moves the camera above the dice after they settle, without delaying the next throw
+- Added an **instant roll** option that skips the physics animation entirely
+- Added the ability to **cancel a throw**: the Throw button becomes "Abort" while rolling, pauses the simulation, and asks for confirmation before resetting
+- Roadmap note added for a future "epic" camera mode (slow-motion final tumble + orbiting camera)
+
+### 0.2.1
+- Fixed dice not loading: `vendor/` now uses a **flat** structure (matching what actually gets uploaded), with an import map in `index.html` so `GLTFLoader.js`'s `from 'three'` import resolves correctly
+- Added `vendor/BufferGeometryUtils.js`, a small local shim for the one helper `GLTFLoader.js` needs — previously missing, which broke the module import entirely
+- `vendor/GLTFLoader.js` now ships already patched to match the flat layout (one import line changed) — no manual editing needed
+- All vendor library files are now included directly in this delivery, ready to deploy as-is
+
+### 0.2.0
+- Default number of dice is now **1** instead of 2
+- 3D tray + Throw button moved to the very top of the page — rolling the default die never requires scrolling
+- **Statistics** is now a real, working feature (not a placeholder): collapsible section tracking the physical face distribution across all rolls, persisted in `localStorage`, with a reset button
+- Added a warning before an accidental reload/navigation, active once at least one roll has happened
+- Fixed silent failure when `vendor/` files are missing or misplaced — Three.js/Cannon-es are now loaded via dynamic `import()` with a try/catch, so a missing file now shows a clear on-screen error instead of an endless "Loading dice model…"
+- Clearer error message if `models/D6.glb` fails to load (path/case-sensitivity hint)
+
+### 0.1.1
+- Renamed the app to "Gamble - Try not to Handle"
+- Button/accent colors now match the shared design system used across the app suite (blue accent instead of the earlier gold/green)
+- 3D model files now live in a `models/` subfolder instead of the repo root (`models/D6.glb`)
+
+### 0.1.0
+- Initial release: D6 physics roller with Three.js + Cannon-es
+- 1–5 dice, random start rotation/position, tray walls, die-die collisions
+- Pip mode toggle (1–6 standard / 1–3 doubled)
+- Automatic face-up detection from real die geometry (measured, not guessed)
+- Placeholder UI for Players and Statistics

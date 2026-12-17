@@ -1,4 +1,4 @@
-# Gamble - Try not to Handle
+# Gamble — Try not to Handle
 
 A physically simulated 3D dice roller that runs entirely in your browser. No files are ever uploaded to a server.
 
@@ -22,7 +22,8 @@ A physically simulated 3D dice roller that runs entirely in your browser. No fil
 - **Statistics** (collapsible section): tracks every physical face rolled across the session (independent of pip mode and instant/animated mode), shown as a bar per number 1–6, persisted in `localStorage` so it survives reloads, with a reset button
 - Placeholder section for **Players** (UI only for now — functionality comes in a later version)
 - You're warned before an accidental reload/navigation discards unsaved statistics
-- Dark mode by default, with a light mode toggle
+- Dark mode by default, light mode in the menu; Help and About in the menu, fullscreen button
+- Installable and works offline after the first visit
 - Mobile-first layout
 - 100% client-side: no backend, no analytics, nothing ever leaves the device
 
@@ -54,16 +55,7 @@ vendor/
   cannon-es.js              <- unpkg.com/cannon-es@0.20.0/dist/cannon-es.js (unmodified)
 ```
 
-Two things about this Three.js version (r160) that are easy to trip over if you ever re-download these files yourself:
-
-1. **`GLTFLoader.js` imports Three.js via the bare name `'three'`**, not a relative path (`import ... from 'three'`). Browsers only resolve bare specifiers like this via an **import map**, which is why `index.html` includes:
-   ```html
-   <script type="importmap">
-   { "imports": { "three": "./vendor/three.module.js" } }
-   </script>
-   ```
-   placed *before* the `<script type="module" src="app.js">` tag. Without it, loading fails silently.
-2. **`GLTFLoader.js` also imports `BufferGeometryUtils.js`** for one helper function (`toTrianglesDrawMode`, only used for triangle-strip/fan geometry — not needed for a standard Blender export, but imported unconditionally regardless). The stock file lives several folders away in the npm package (`examples/jsm/utils/`); since everything here is flat, `vendor/GLTFLoader.js` has been patched to import `./BufferGeometryUtils.js` instead, and a minimal local shim of that one function is included at `vendor/BufferGeometryUtils.js`.
+About these files: `GLTFLoader.js` and `BufferGeometryUtils.js` import Three.js from `./three.module.js` (the stock files use the bare name `'three'`, which would need an import map — an inline script that the Content Security Policy blocks). `GLTFLoader.js` also imports `./BufferGeometryUtils.js` (stock: `../utils/`), and that file is a minimal local shim of the one function it needs (`toTrianglesDrawMode`). If you ever re-download these files, apply the same changes.
 
 All 3D model files (dice, and any future shapes) live in their own subfolder:
 
@@ -80,14 +72,17 @@ The app shows a specific error message on-screen if either the library files or 
 
 1. Open the browser dev console (F12) and look for red errors — a `404` tells you exactly which file is missing or at the wrong path.
 2. Confirm `vendor/` contains all 4 files listed above, flat (no subfolders).
-3. Confirm `index.html` still has the `<script type="importmap">` block before the `app.js` script tag.
+3. Confirm `vendor/GLTFLoader.js` and `vendor/BufferGeometryUtils.js` import from `./three.module.js`, not from `'three'`.
 4. Confirm the model is committed at exactly `models/D6.glb` — filenames are case-sensitive on Netlify's Linux servers, so `models/d6.glb` or `Models/D6.glb` will not be found.
 
 ## Files
 
-- `index.html` — markup, UI, import map
+- `index.html` — markup, UI, Help and About
 - `style.css` — all styling
-- `app.js` — Three.js scene, Cannon-es physics, dice pool, face detection
+- `app.js` — menu, theme, Three.js scene, Cannon-es physics, dice pool, face detection
+- `sw.js` — service worker (offline)
+- `manifest.json`, `meta.json`, `_headers`, `netlify.toml` — app manifest, Michels Apps entry, headers
+- `icons/`, `favicon.ico` — logo and icons
 - `models/D6.glb` — 3D die model
 - `vendor/` — Three.js, Cannon-es, GLTFLoader.js (patched), BufferGeometryUtils.js (shim) — all included, ready to deploy as-is
 
@@ -106,14 +101,11 @@ The app shows a specific error message on-screen if either the library files or 
      - Value: `<your-site-name>.netlify.app`
    - Netlify provisions an HTTPS certificate automatically once DNS is verified.
 
-## Favicon
+## Icons and link preview
 
-`index.html` already references these files at the repo root (add them yourself — they aren't included):
-
-- `favicon.ico`
-- `favicon-16x16.png`
-- `favicon-32x32.png`
-- `apple-touch-icon.png` (180×180, used for "Add to Home Screen" on iOS)
+- `favicon.ico` at the root; `icons/` holds `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png` (also the logo in the header) and `og-image.png` (1200 × 630, link preview)
+- `manifest.json` makes the app installable; `sw.js` keeps it working offline
+- `meta.json` describes the app for the Michels Apps overview (`apps.michels.world` may read it, see `_headers` / `netlify.toml`)
 
 ## Roadmap
 
@@ -129,38 +121,4 @@ Requires WebGL. Works in all modern browsers (Chrome, Safari, Firefox, Edge). Ph
 
 ## Changelog
 
-### 0.3.0
-- "Number of dice" control moved directly below the Throw button
-- Added **roll speed** option (Slow / Normal / Fast)
-- Dice now spawn on a spaced grid so they never overlap on launch
-- Dice that fly off the tray are automatically re-rolled with an on-screen notice, instead of being lost
-- Added a **camera animation** option (on by default) that moves the camera above the dice after they settle, without delaying the next throw
-- Added an **instant roll** option that skips the physics animation entirely
-- Added the ability to **cancel a throw**: the Throw button becomes "Abort" while rolling, pauses the simulation, and asks for confirmation before resetting
-- Roadmap note added for a future "epic" camera mode (slow-motion final tumble + orbiting camera)
-
-### 0.2.1
-- Fixed dice not loading: `vendor/` now uses a **flat** structure (matching what actually gets uploaded), with an import map in `index.html` so `GLTFLoader.js`'s `from 'three'` import resolves correctly
-- Added `vendor/BufferGeometryUtils.js`, a small local shim for the one helper `GLTFLoader.js` needs — previously missing, which broke the module import entirely
-- `vendor/GLTFLoader.js` now ships already patched to match the flat layout (one import line changed) — no manual editing needed
-- All vendor library files are now included directly in this delivery, ready to deploy as-is
-
-### 0.2.0
-- Default number of dice is now **1** instead of 2
-- 3D tray + Throw button moved to the very top of the page — rolling the default die never requires scrolling
-- **Statistics** is now a real, working feature (not a placeholder): collapsible section tracking the physical face distribution across all rolls, persisted in `localStorage`, with a reset button
-- Added a warning before an accidental reload/navigation, active once at least one roll has happened
-- Fixed silent failure when `vendor/` files are missing or misplaced — Three.js/Cannon-es are now loaded via dynamic `import()` with a try/catch, so a missing file now shows a clear on-screen error instead of an endless "Loading dice model…"
-- Clearer error message if `models/D6.glb` fails to load (path/case-sensitivity hint)
-
-### 0.1.1
-- Renamed the app to "Gamble - Try not to Handle"
-- Button/accent colors now match the shared design system used across the app suite (blue accent instead of the earlier gold/green)
-- 3D model files now live in a `models/` subfolder instead of the repo root (`models/D6.glb`)
-
-### 0.1.0
-- Initial release: D6 physics roller with Three.js + Cannon-es
-- 1–5 dice, random start rotation/position, tray walls, die-die collisions
-- Pip mode toggle (1–6 standard / 1–3 doubled)
-- Automatic face-up detection from real die geometry (measured, not guessed)
-- Placeholder UI for Players and Statistics
+See [CHANGELOG.md](CHANGELOG.md).

@@ -2,20 +2,61 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131313">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" href="/favicon.ico">
+<meta name="description" content="Gamble — Try not to Handle. Physically simulated 3D dice: they tumble, bounce off the tray and settle, and the result is read off the die. Right in your browser, nothing is uploaded.">
+<meta property="og:site_name" content="Michels Apps">
+<meta property="og:title" content="Gamble — Try not to Handle">
+<meta property="og:description" content="Roll real 3D dice with physics: they tumble, bounce off the tray and settle — right in your browser, nothing is uploaded.">
+<meta property="og:image" content="https://gamble.michels.world/icons/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gamble logo — Try not to Handle">
+<meta property="og:url" content="https://gamble.michels.world/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gamble — Try not to Handle">
+<meta name="twitter:description" content="Roll real 3D dice with physics: they tumble, bounce off the tray and settle — right in your browser, nothing is uploaded.">
+<meta name="twitter:image" content="https://gamble.michels.world/icons/og-image.png">
+<meta name="twitter:image:alt" content="Gamble logo — Try not to Handle">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gamble">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
 <link rel="stylesheet" href="style.css">
-<title>Gamble - Try not to Handle</title>
+<title>Gamble — Try not to Handle</title>
 </head>
 <body>
 
 <header>
-  <h1>Gamble <span class="sub-accent">Try not to Handle</span></h1>
-  <button class="icon" id="themeToggle" title="Toggle theme">◐</button>
+  <div class="brand" id="brand" role="button" tabindex="0" title="Home" aria-label="Gamble — home">
+    <img src="icons/android-chrome-192x192.png" alt="" class="brand-logo" width="40" height="40">
+    <div class="brand-text">
+      <h1>Gamble</h1>
+      <p class="brand-sub">Try not to Handle</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <div class="menu-wrap">
+      <button class="icon" id="menuBtn" title="Menu" aria-label="Menu" aria-haspopup="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="dropdown" id="menu" hidden role="menu">
+        <button type="button" role="menuitem" id="themeItem"><span class="mi-icon">◐</span><span id="themeLabel">Light mode</span></button>
+        <button type="button" role="menuitem" id="helpItem"><span class="mi-icon">?</span>Help</button>
+        <button type="button" role="menuitem" id="aboutItem"><span class="mi-icon">ⓘ</span>About</button>
+      </div>
+    </div>
+  </div>
 </header>
 
 <div class="tray-wrap">
@@ -99,15 +140,48 @@
   </div>
 </div>
 
-<footer>Gamble - Try not to Handle · v0.3.0</footer>
+<!-- ===================== Help ===================== -->
+<div class="modal-bg" id="helpModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head"><h2 id="helpTitle">Help</h2><button class="icon small" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <details open><summary>Rolling</summary>
+      <p><strong>Throw</strong> rolls the dice in the tray. They tumble, bounce off the walls and each other, and once they lie still the number on top is read off each die. While the dice roll, the button becomes <strong>Abort</strong>: it pauses the roll and asks before it resets.</p>
+      <p>A die that jumps out of the tray is rolled again — a short notice says so.</p>
+    </details>
+    <details><summary>Options</summary>
+      <p><strong>Number of dice</strong>: 1 to 5 at once. <strong>Roll speed</strong>: Slow, Normal or Fast — changes how hard the dice are thrown and how fast the roll plays. <strong>Instant roll</strong> skips the animation and shows the result at once. <strong>Camera moves over dice</strong> glides the view above the dice after the roll.</p>
+      <p><strong>Pip mode 1–3 (doubled)</strong> counts each number 1–3 twice, like a D3; the face actually rolled is shown in brackets.</p>
+    </details>
+    <details><summary>Statistics</summary>
+      <p>Every rolled face is counted, whatever the pip mode, and kept in this browser. <strong>Reset statistics</strong> clears it. Before a reload you are asked, so a roll history is not lost by accident.</p>
+    </details>
+    <details><summary>Offline</summary>
+      <p>After the first visit the app works without a connection. It can be installed as an app from the browser menu.</p>
+    </details>
+  </div>
+</div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.js"
-  }
-}
-</script>
+<!-- ===================== About ===================== -->
+<div class="modal-bg" id="aboutModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-head"><h2 id="aboutTitle">About</h2><button class="icon small" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="about-brand">
+      <img src="icons/android-chrome-192x192.png" alt="" width="56" height="56">
+      <div><strong>Gamble</strong><br><span class="hint">Try not to Handle · version <span id="aboutVersion"></span></span></div>
+    </div>
+    <p class="modal-sub">Physically simulated 3D dice — right in your browser. Nothing leaves your device: no uploads, no tracking, no cookies.</p>
+    <p class="modal-sub">3D view with <strong>three.js</strong> (MIT), physics with <strong>cannon-es</strong> (MIT). All included with the app — nothing is loaded from other sites.</p>
+    <p class="modal-sub">Part of <a href="https://apps.michels.world" target="_blank" rel="noopener">Michels Apps</a>.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="update-bar" id="updateBar" role="status" hidden>
+  <span>Gamble was updated.</span>
+  <button type="button" class="btn-primary" id="updateReload">Reload</button>
+  <button type="button" class="link-btn" id="updateLater">Later</button>
+</div>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>

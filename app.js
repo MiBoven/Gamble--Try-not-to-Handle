@@ -1,21 +1,76 @@
 // Gamble - Try not to Handle
 // 3D physically simulated dice. Three.js for rendering, Cannon-es for physics.
 //
-// SETUP: see README.md for the vendor/ file layout and import map requirement.
+// SETUP: see README.md for the vendor/ file layout.
 // The die model lives in ./models/D6.glb.
 
-// ---------- Theme (works even if Three.js/Cannon-es fail to load) ----------
+export const VERSION = '0.4.0';
+const $ = (id) => document.getElementById(id);
+
+// ---------- Theme, menu, modals, toast (work even if Three.js/Cannon-es fail to load) ----------
 const root = document.documentElement;
-const themeToggle = document.getElementById('themeToggle');
-function setTheme(t) {
-  root.setAttribute('data-theme', t);
-  localStorage.setItem('gamble-theme', t);
-  themeToggle.textContent = t === 'dark' ? '◐' : '◑';
+function applyTheme(t) {
+  root.dataset.theme = t;
+  $('themeLabel').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#131313' : '#f4f4f2';
 }
-setTheme(localStorage.getItem('gamble-theme') || 'dark');
-themeToggle.addEventListener('click', () => {
-  setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem('gamble-theme') || 'dark'; } catch (e) { /* private mode */ }
+applyTheme(savedTheme);
+
+const menu = $('menu');
+function closeMenu() { menu.hidden = true; }
+$('menuBtn').onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+
+$('themeItem').onclick = () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('gamble-theme', t); } catch (e) { /* private mode */ }
+  applyTheme(t);
+  closeMenu();
+};
+
+function openModal(id) { closeMenu(); $(id).hidden = false; }
+function closeModal(el) { el.hidden = true; }
+function openModals() { return [...document.querySelectorAll('.modal-bg')].filter((m) => !m.hidden); }
+document.querySelectorAll('.modal-bg').forEach((bg) => {
+  bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-close]')) closeModal(bg); });
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { const m = openModals(); if (m.length) closeModal(m[m.length - 1]); else closeMenu(); }
+});
+$('helpItem').onclick = () => openModal('helpModal');
+$('aboutItem').onclick = () => { $('aboutVersion').textContent = VERSION; openModal('aboutModal'); };
+
+let toastTimer = 0;
+function toast(msg, ms = 3600) {
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+$('fullscreenBtn').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else root.requestFullscreen?.().catch(() => toast('Fullscreen is not available here.'));
+};
+
+// The brand goes back to the top of the page (the tray and the Throw button).
+function goHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+$('brand').onclick = goHome;
+$('brand').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } };
+
+// ---------- Offline support and updates ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // A new version took over while this page runs: offer to reload (a roll may be going on).
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) $('updateBar').hidden = false;
+  });
+  $('updateReload').onclick = () => location.reload();
+  $('updateLater').onclick = () => { $('updateBar').hidden = true; };
+}
 
 // ---------- Constants ----------
 const DIE_HALF = 0.5;          // half-extent of a die in world units
