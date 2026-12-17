@@ -8,7 +8,8 @@ A physically simulated 3D dice roller that runs entirely in your browser. No fil
 
 - Real 3D dice, rendered with Three.js and simulated with the Cannon-es physics engine — dice actually tumble, bounce off the tray walls, collide with each other, and settle
 - The 3D tray sits at the very top of the page with the Throw button right below it, so rolling the default single die never requires scrolling
-- Roll **1 to 5 dice at once** (default: 1) — the dice count control sits directly under the Throw button
+- Roll **1 to 20 dice at once** (default: 1) with a slider and −/+ buttons directly under the Throw button — the tray grows with the number of dice so they have room to roll
+- With 7 or more dice the result in the tray is shortened to how often each number came up plus the sum, so it never covers the dice; every die is still listed in the result card
 - Dice spawn on a spaced grid (never inside one another), and if one somehow flies off the tray it's automatically re-rolled with a short on-screen notice instead of getting lost
 - **Roll speed**: Slow / Normal / Fast — changes both the throw strength and how fast the simulation plays out
 - **Instant roll**: an option to skip the physics animation entirely and get a result immediately (still fair, still shown on the die visually)

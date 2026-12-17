@@ -93,12 +93,18 @@ button.icon.small svg { width: 16px; height: 16px; }
 .segment button.active { background: var(--accent); color: var(--accent-text); }
 .segment button:disabled { opacity: .4; cursor: not-allowed; }
 
-.stepper { display: flex; gap: 6px; }
-.count-btn {
-  flex: 1; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-  padding: 10px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+.count-label { display: flex; align-items: center; justify-content: space-between; }
+.count-label output {
+  min-width: 36px; text-align: center; font-size: 15px; font-weight: 700;
+  background: var(--accent); color: var(--accent-text); border-radius: 8px; padding: 3px 8px;
 }
-.count-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.count-control { display: flex; align-items: center; gap: 10px; }
+.count-control input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.count-step {
+  width: 40px; height: 40px; flex: none; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1;
+}
+.count-step:disabled, .count-control input:disabled { opacity: .4; cursor: not-allowed; }
 
 .tray-wrap {
   position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden;
@@ -154,7 +160,7 @@ button.icon.small svg { width: 16px; height: 16px; }
 .scene-result {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
-  max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 14px;
+  max-width: calc(100% - 20px); max-height: 30%; overflow: hidden; padding: 6px 10px; border-radius: 14px;
   background: rgba(0,0,0,.6); color: #fff; pointer-events: none;
   animation: scene-result-in .3s ease-out;
 }
@@ -163,6 +169,7 @@ button.icon.small svg { width: 16px; height: 16px; }
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
 }
 .scene-result .sr-die small { font-weight: 600; font-size: 11px; color: #5a5a58; margin-left: 3px; }
+.scene-result .sr-die.sr-count small { font-size: 12px; color: #3a3a38; }
 .scene-result .sr-sum { font-weight: 700; font-size: 16px; margin-left: 4px; }
 @keyframes scene-result-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 

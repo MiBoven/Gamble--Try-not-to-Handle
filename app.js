@@ -4,7 +4,7 @@
 // SETUP: see README.md for the vendor/ file layout.
 // The die model lives in ./models/D6.glb.
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Theme, menu, modals, toast (work even if Three.js/Cannon-es fail to load) ----------
@@ -74,14 +74,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 // ---------- Constants ----------
 const DIE_HALF = 0.5;          // half-extent of a die in world units
-const MAX_DICE = 5;
-const TRAY_SIZE = 6;           // inner floor size
+const MAX_DICE = 20;
+const MIN_TRAY_SIZE = 6;       // inner floor size for up to 5 dice; grows with more
+// Tray size for n dice: about the same floor area per die as 5 dice on 6 × 6, in steps of half a unit.
+function traySizeFor(n) { return Math.max(MIN_TRAY_SIZE, Math.round(Math.sqrt(n) * 2.4 * 2) / 2); }
+let traySize = MIN_TRAY_SIZE;
+const COMPACT_RESULT_FROM = 7; // from this many dice the tray shows counts per number instead of every die
 const WALL_HEIGHT = 1.4;
 const SETTLE_LIN_THRESHOLD = 0.05;
 const SETTLE_ANG_THRESHOLD = 0.05;
 const SETTLE_FRAMES_REQUIRED = 40;
 const GRID_SPACING = 1.3;      // >1 die-width apart, guarantees no overlap
-const OUT_OF_BOUNDS_XZ = TRAY_SIZE / 2 + 1.5;
 const OUT_OF_BOUNDS_Y = -3;
 const FLAT_DOT = 0.9;          // top face must point this close to straight up (~25°), else the die is stuck
 const AUTO_SHAKE_MS = 4000;    // a stuck die gets a shake by itself after this long
@@ -108,7 +111,10 @@ let stuckSince = 0;
 const dieTypeToggle = document.getElementById('dieTypeToggle');
 const pipModeToggle = document.getElementById('pipModeToggle');
 const pipModeHint = document.getElementById('pipModeHint');
-const diceCountStepper = document.getElementById('diceCountStepper');
+const diceCountRange = document.getElementById('diceCountRange');
+const diceCountValue = document.getElementById('diceCountValue');
+const diceCountMinus = document.getElementById('diceCountMinus');
+const diceCountPlus = document.getElementById('diceCountPlus');
 const speedToggle = document.getElementById('speedToggle');
 const instantThrowToggle = document.getElementById('instantThrowToggle');
 const cameraAnimToggle = document.getElementById('cameraAnimToggle');
@@ -161,16 +167,25 @@ pipModeToggle.addEventListener('click', (e) => {
   if (lastPhysicalValues.length && window.gambleRenderResults) window.gambleRenderResults(lastPhysicalValues);
 });
 
-diceCountStepper.addEventListener('click', (e) => {
-  const btn = e.target.closest('.count-btn');
-  if (!btn || rolling) return;
-  diceCountStepper.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  diceCount = parseInt(btn.dataset.count, 10);
+function showDiceCount() {
+  diceCountRange.value = diceCount;
+  diceCountValue.textContent = diceCount;
+  diceCountMinus.disabled = diceCount <= 1;
+  diceCountPlus.disabled = diceCount >= MAX_DICE;
+}
+function changeDiceCount(n) {
+  n = Math.min(MAX_DICE, Math.max(1, n));
+  if (rolling || n === diceCount) { showDiceCount(); return; }
+  diceCount = n;
+  showDiceCount();
   if (window.gambleSetDiceCount) window.gambleSetDiceCount(diceCount);
   hideResults();
   lastPhysicalValues = [];
-});
+}
+diceCountRange.addEventListener('input', () => changeDiceCount(parseInt(diceCountRange.value, 10)));
+diceCountMinus.addEventListener('click', () => changeDiceCount(diceCount - 1));
+diceCountPlus.addEventListener('click', () => changeDiceCount(diceCount + 1));
+showDiceCount();
 
 speedToggle.addEventListener('click', (e) => {
   const btn = e.target.closest('.seg-btn');
@@ -287,10 +302,11 @@ async function boot() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x184a30);
 
-  const DEFAULT_CAM_POS = new THREE.Vector3(0, 7.2, 6.4);
+  // Overview of the whole tray; moves out as the tray grows.
+  function defaultCamPos() { return new THREE.Vector3(0, 7.2, 6.4).multiplyScalar(traySize / MIN_TRAY_SIZE); }
   const DEFAULT_LOOK = new THREE.Vector3(0, 0, 0);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.copy(DEFAULT_CAM_POS);
+  camera.position.copy(defaultCamPos());
   let lookTarget = DEFAULT_LOOK.clone();
   camera.lookAt(lookTarget);
 
@@ -325,15 +341,11 @@ async function boot() {
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
   dirLight.position.set(3, 8, 4);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
-  dirLight.shadow.camera.left = -5;
-  dirLight.shadow.camera.right = 5;
-  dirLight.shadow.camera.top = 5;
-  dirLight.shadow.camera.bottom = -5;
+  dirLight.shadow.mapSize.set(2048, 2048);
   scene.add(dirLight);
 
   const floorMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(TRAY_SIZE, TRAY_SIZE),
+    new THREE.PlaneGeometry(1, 1), // scaled to the tray size in buildTray()
     new THREE.MeshStandardMaterial({ color: 0x1f5a37, roughness: 0.9 })
   );
   floorMesh.rotation.x = -Math.PI / 2;
@@ -353,11 +365,6 @@ async function boot() {
     trayGroup.add(m);
     wallMeshes.push(m);
   }
-  const half = TRAY_SIZE / 2;
-  addWallMesh(TRAY_SIZE + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, -half - 0.15);
-  addWallMesh(TRAY_SIZE + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, half + 0.15);
-  addWallMesh(0.3, WALL_HEIGHT, TRAY_SIZE + 0.3, -half - 0.15, WALL_HEIGHT / 2, 0);
-  addWallMesh(0.3, WALL_HEIGHT, TRAY_SIZE + 0.3, half + 0.15, WALL_HEIGHT / 2, 0);
 
   function resize() {
     const size = trayWrap.clientWidth;
@@ -387,16 +394,37 @@ async function boot() {
   floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
   world.addBody(floorBody);
 
+  const wallBodies = [];
   function addWallBody(w, h, d, x, y, z) {
     const body = new CANNON.Body({ mass: 0, material: groundMaterial });
     body.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, d / 2)));
     body.position.set(x, y, z);
     world.addBody(body);
+    wallBodies.push(body);
   }
-  addWallBody(TRAY_SIZE + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, -half - 0.15);
-  addWallBody(TRAY_SIZE + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, half + 0.15);
-  addWallBody(0.3, WALL_HEIGHT, TRAY_SIZE + 0.3, -half - 0.15, WALL_HEIGHT / 2, 0);
-  addWallBody(0.3, WALL_HEIGHT, TRAY_SIZE + 0.3, half + 0.15, WALL_HEIGHT / 2, 0);
+
+  // (Re)builds floor, walls and shadow area for a tray of the given inner size.
+  let builtTraySize = 0;
+  function buildTray(size) {
+    if (size === builtTraySize) return;
+    builtTraySize = size;
+    wallMeshes.splice(0).forEach((m) => { trayGroup.remove(m); m.geometry.dispose(); });
+    wallBodies.splice(0).forEach((b) => world.removeBody(b));
+    floorMesh.scale.set(size, size, 1);
+    const half = size / 2;
+    const walls = [
+      [size + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, -half - 0.15],
+      [size + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, half + 0.15],
+      [0.3, WALL_HEIGHT, size + 0.3, -half - 0.15, WALL_HEIGHT / 2, 0],
+      [0.3, WALL_HEIGHT, size + 0.3, half + 0.15, WALL_HEIGHT / 2, 0],
+    ];
+    walls.forEach((w) => { addWallMesh(...w); addWallBody(...w); });
+    const reach = half + 2;
+    const sc = dirLight.shadow.camera;
+    sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach;
+    sc.updateProjectionMatrix();
+  }
+  buildTray(traySize);
 
   // ---------- Dice pool ----------
   const dicePool = []; // { mesh, body, inScene }
@@ -430,6 +458,8 @@ async function boot() {
   }
 
   function setDiceCount(n) {
+    traySize = traySizeFor(n);
+    buildTray(traySize);
     for (let i = 0; i < MAX_DICE; i++) {
       const die = dicePool[i];
       if (!die) continue;
@@ -439,12 +469,15 @@ async function boot() {
         world.addBody(die.body);
         die.inScene = true;
         placeIdle(die, i, n);
-      } else if (!shouldShow && die.inScene) {
+      } else if (shouldShow) {
+        placeIdle(die, i, n); // regrid the dice that were already there, for the new tray
+      } else if (die.inScene) {
         scene.remove(die.mesh);
         world.removeBody(die.body);
         die.inScene = false;
       }
     }
+    animateCameraTo(defaultCamPos(), DEFAULT_LOOK, 450);
   }
   window.gambleSetDiceCount = setDiceCount;
 
@@ -455,7 +488,7 @@ async function boot() {
     die.body.wakeUp();
     die.body.position.set(
       slot.x + (Math.random() - 0.5) * 0.2,
-      2.0 + index * 0.3 + Math.random() * 0.3,
+      2.0 + (index % 3) * 0.35 + Math.random() * 0.3, // the grid keeps them apart; a little height variety
       slot.z + (Math.random() - 0.5) * 0.2
     );
     const q = new CANNON.Quaternion();
@@ -539,22 +572,40 @@ async function boot() {
       chip.textContent = pipMode === 6 ? `${logical}` : `${logical} (${pv})`;
       diceValuesEl.appendChild(chip);
     });
-    diceSumEl.innerHTML = `Sum: <strong>${sum}</strong>`;
+    // How often each counted number came up (used with many dice).
+    const counts = {};
+    physicalValues.forEach((pv) => { const l = remap(pv); counts[l] = (counts[l] || 0) + 1; });
+    const compact = physicalValues.length >= COMPACT_RESULT_FROM;
+    const countText = Object.keys(counts).sort((a, b) => a - b).map((k) => `${counts[k]}× ${k}`).join(' · ');
+    diceSumEl.innerHTML = `Sum: <strong>${sum}</strong>${compact ? ` &nbsp;·&nbsp; ${countText}` : ''}`;
     resultCard.style.display = 'block';
 
-    // Same result inside the tray, at the bottom of the scene.
+    // Same result inside the tray, at the bottom of the scene. With many dice only the
+    // count per number, so the result stays one short line and the dice stay visible.
     sceneResult.innerHTML = '';
-    physicalValues.forEach((pv) => {
-      const chip = document.createElement('span');
-      chip.className = 'sr-die';
-      chip.textContent = `${remap(pv)}`;
-      if (pipMode !== 6) {
+    if (compact) {
+      Object.keys(counts).sort((a, b) => a - b).forEach((k) => {
+        const chip = document.createElement('span');
+        chip.className = 'sr-die sr-count';
+        chip.textContent = k;
         const small = document.createElement('small');
-        small.textContent = `(${pv})`;
+        small.textContent = `×${counts[k]}`;
         chip.appendChild(small);
-      }
-      sceneResult.appendChild(chip);
-    });
+        sceneResult.appendChild(chip);
+      });
+    } else {
+      physicalValues.forEach((pv) => {
+        const chip = document.createElement('span');
+        chip.className = 'sr-die';
+        chip.textContent = `${remap(pv)}`;
+        if (pipMode !== 6) {
+          const small = document.createElement('small');
+          small.textContent = `(${pv})`;
+          chip.appendChild(small);
+        }
+        sceneResult.appendChild(chip);
+      });
+    }
     if (physicalValues.length > 1) {
       const total = document.createElement('span');
       total.className = 'sr-sum';
@@ -603,7 +654,7 @@ async function boot() {
     stuckSince = 0;
     throwBtn.textContent = 'Abort';
     hideResults();
-    animateCameraTo(DEFAULT_CAM_POS, DEFAULT_LOOK, 450);
+    animateCameraTo(defaultCamPos(), DEFAULT_LOOK, 450);
 
     const activeDice = dicePool.slice(0, diceCount);
     activeDice.forEach((die, i) => launchDie(die, i, diceCount));
@@ -647,7 +698,9 @@ async function boot() {
   // ---------- Shaking the tray (unsticks dice leaning on a wall or another die) ----------
   let lastShakeAt = 0;
   let shakeVisualStart = 0;
-  function shakeTray() {
+  // Shakes the whole tray; the automatic shake for a stuck die only nudges the stuck dice,
+  // so with many dice the rest that already lie flat stay put.
+  function shakeTray(onlyDice) {
     if (!rolling || paused) return;
     const now = performance.now();
     if (now - lastShakeAt < SHAKE_COOLDOWN_MS) return;
@@ -655,7 +708,7 @@ async function boot() {
     shakeVisualStart = now;
     settleStreak = 0;
     stuckSince = 0;
-    dicePool.slice(0, diceCount).forEach((die) => {
+    (onlyDice || dicePool.slice(0, diceCount)).forEach((die) => {
       const b = die.body;
       b.wakeUp();
       // A hop up, drifting a little towards the middle so nothing jumps over the wall.
@@ -670,7 +723,7 @@ async function boot() {
         b.angularVelocity.z + (Math.random() - 0.5) * 6
       );
     });
-    navigator.vibrate?.(40);
+    if (!onlyDice) navigator.vibrate?.(40);
   }
   function updateShakeVisual() {
     if (!shakeVisualStart) return;
@@ -746,7 +799,8 @@ async function boot() {
         let anyReset = false;
         activeDice.forEach((die, i) => {
           const p = die.body.position;
-          if (Math.abs(p.x) > OUT_OF_BOUNDS_XZ || Math.abs(p.z) > OUT_OF_BOUNDS_XZ || p.y < OUT_OF_BOUNDS_Y) {
+          const outXZ = traySize / 2 + 1.5;
+          if (Math.abs(p.x) > outXZ || Math.abs(p.z) > outXZ || p.y < OUT_OF_BOUNDS_Y) {
             launchDie(die, i, diceCount);
             anyReset = true;
           }
@@ -764,14 +818,14 @@ async function boot() {
         if (settleStreak >= SETTLE_FRAMES_REQUIRED) {
           // All dice are still. One that leans on a wall or another die has no clear top face:
           // wait for a shake instead of reading a wrong number.
-          const stuck = activeDice.some((die) => getTop(die.body.quaternion).dot < FLAT_DOT);
-          if (!stuck) {
+          const stuck = activeDice.filter((die) => getTop(die.body.quaternion).dot < FLAT_DOT);
+          if (!stuck.length) {
             finishRoll(activeDice);
           } else if (!stuckSince) {
             stuckSince = performance.now();
             showHint('A die is stuck — tap the rim of the tray or shake your phone.', AUTO_SHAKE_MS);
           } else if (performance.now() - stuckSince > AUTO_SHAKE_MS) {
-            shakeTray();
+            shakeTray(stuck);
           }
         }
       }

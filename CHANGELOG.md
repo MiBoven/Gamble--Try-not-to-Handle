@@ -1,5 +1,11 @@
 # Changelog
 
+### 0.6.0 — 2026-12-17 — Up to 20 dice
+- *Number of dice*: 1 to 20, with a slider and −/+ buttons instead of five buttons
+- The tray grows with the number of dice (6 × 6 up to 5 dice, 10.5 × 10.5 for 20), and the camera, the shadows and the off-the-tray check grow with it
+- With 7 or more dice the result in the tray shows only how often each number came up and the sum, in one short line, so the dice stay visible; the result card lists every die and adds the counts
+- The automatic shake for a stuck die now only nudges the stuck dice, so the others keep their numbers
+
 ### 0.5.0 — 2026-12-17 — Result in the tray, camera sees all dice, shake the tray
 - The result is now also shown inside the tray, at the bottom of the 3D view (each die, and the sum when there are several)
 - *Camera moves over dice*: the camera now goes high enough to see every die, and leaves room for the result at the bottom
