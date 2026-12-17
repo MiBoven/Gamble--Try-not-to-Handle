@@ -150,6 +150,22 @@ button.icon.small svg { width: 16px; height: 16px; }
   transition: opacity .25s; pointer-events: none;
 }
 
+/* Result shown inside the tray */
+.scene-result {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 14px;
+  background: rgba(0,0,0,.6); color: #fff; pointer-events: none;
+  animation: scene-result-in .3s ease-out;
+}
+.scene-result .sr-die {
+  min-width: 30px; height: 30px; padding: 0 7px; border-radius: 7px; background: #f4f4f2; color: #1a1a1a;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+}
+.scene-result .sr-die small { font-weight: 600; font-size: 11px; color: #5a5a58; margin-left: 3px; }
+.scene-result .sr-sum { font-weight: 700; font-size: 16px; margin-left: 4px; }
+@keyframes scene-result-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
 .collapse-toggle {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
   background: none; border: none; color: var(--text); font-size: 14px; font-weight: 600;

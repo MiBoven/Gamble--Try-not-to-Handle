@@ -12,7 +12,9 @@ A physically simulated 3D dice roller that runs entirely in your browser. No fil
 - Dice spawn on a spaced grid (never inside one another), and if one somehow flies off the tray it's automatically re-rolled with a short on-screen notice instead of getting lost
 - **Roll speed**: Slow / Normal / Fast — changes both the throw strength and how fast the simulation plays out
 - **Instant roll**: an option to skip the physics animation entirely and get a result immediately (still fair, still shown on the die visually)
-- **Camera moves over the dice after the roll**: on by default, animates the camera to a top-down view centered on the dice once they settle — this runs independently of the roll finishing, so it never delays being able to throw again
+- **Camera moves over the dice after the roll**: on by default, animates the camera to a top-down view centered on the dice once they settle, high enough to keep every die in view — this runs independently of the roll finishing, so it never delays being able to throw again
+- The result is shown in the tray itself as well as in the result card
+- **Shake the tray**: a die that leans against a wall or another die holds the roll; tap or click the tray's rim or shake your phone to jolt the dice flat (after 4 seconds the tray shakes by itself)
 - **Cancel a throw**: while dice are rolling, the Throw button turns into an "Abort" button; tapping it pauses the roll and asks for confirmation before resetting
 - **Pip mode** toggle:
   - **1–6**: standard die, each number appears once

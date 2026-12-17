@@ -1,5 +1,11 @@
 # Changelog
 
+### 0.5.0 — 2026-12-17 — Result in the tray, camera sees all dice, shake the tray
+- The result is now also shown inside the tray, at the bottom of the 3D view (each die, and the sum when there are several)
+- *Camera moves over dice*: the camera now goes high enough to see every die, and leaves room for the result at the bottom
+- A die that ends up leaning against a wall or another die no longer gives a wrong number: the roll waits and a notice says the die is stuck
+- Shake the tray to make the dice settle: tap or click the rim of the tray, or shake your phone (on iPhone, motion access is asked for on the first throw); after 4 seconds the tray shakes by itself
+
 ### 0.4.1 — 2026-12-17 — Logo as SVG
 - `icons/logo.svg`: the logo drawn as a vector, like the other Michels Apps — sharp at every size; used in the header, in About, in the manifest and for the Michels Apps overview (`meta.json`)
 

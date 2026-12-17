@@ -4,7 +4,7 @@
 // SETUP: see README.md for the vendor/ file layout.
 // The die model lives in ./models/D6.glb.
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.5.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Theme, menu, modals, toast (work even if Three.js/Cannon-es fail to load) ----------
@@ -83,6 +83,10 @@ const SETTLE_FRAMES_REQUIRED = 40;
 const GRID_SPACING = 1.3;      // >1 die-width apart, guarantees no overlap
 const OUT_OF_BOUNDS_XZ = TRAY_SIZE / 2 + 1.5;
 const OUT_OF_BOUNDS_Y = -3;
+const FLAT_DOT = 0.9;          // top face must point this close to straight up (~25°), else the die is stuck
+const AUTO_SHAKE_MS = 4000;    // a stuck die gets a shake by itself after this long
+const SHAKE_COOLDOWN_MS = 500;
+const SHAKE_VISUAL_MS = 420;
 
 const SPEED_PRESETS = {
   slow: { timeScale: 0.55, impulseMul: 0.7 },
@@ -98,6 +102,7 @@ let rolling = false;
 let paused = false;
 let settleStreak = 0;
 let lastPhysicalValues = [];
+let stuckSince = 0;
 
 // ---------- UI elements ----------
 const dieTypeToggle = document.getElementById('dieTypeToggle');
@@ -113,6 +118,7 @@ const hintBanner = document.getElementById('hintBanner');
 const resultCard = document.getElementById('resultCard');
 const diceValuesEl = document.getElementById('diceValues');
 const diceSumEl = document.getElementById('diceSum');
+const sceneResult = document.getElementById('sceneResult');
 const canvas = document.getElementById('scene');
 const trayWrap = document.querySelector('.tray-wrap');
 const statsToggle = document.getElementById('statsToggle');
@@ -121,6 +127,11 @@ const statsBody = document.getElementById('statsBody');
 const statsSummary = document.getElementById('statsSummary');
 const statsBars = document.getElementById('statsBars');
 const statsResetBtn = document.getElementById('statsResetBtn');
+
+function hideResults() {
+  resultCard.style.display = 'none';
+  sceneResult.hidden = true;
+}
 
 let hintTimer = null;
 function showHint(text, duration = 3000) {
@@ -157,7 +168,7 @@ diceCountStepper.addEventListener('click', (e) => {
   btn.classList.add('active');
   diceCount = parseInt(btn.dataset.count, 10);
   if (window.gambleSetDiceCount) window.gambleSetDiceCount(diceCount);
-  resultCard.style.display = 'none';
+  hideResults();
   lastPhysicalValues = [];
 });
 
@@ -327,15 +338,20 @@ async function boot() {
   );
   floorMesh.rotation.x = -Math.PI / 2;
   floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
+  // Floor and walls move together when the tray is shaken (visual only; the dice get the kick).
+  const trayGroup = new THREE.Group();
+  scene.add(trayGroup);
+  trayGroup.add(floorMesh);
 
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x4a2f1c, roughness: 0.8 });
+  const wallMeshes = [];
   function addWallMesh(w, h, d, x, y, z) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;
-    scene.add(m);
+    trayGroup.add(m);
+    wallMeshes.push(m);
   }
   const half = TRAY_SIZE / 2;
   addWallMesh(TRAY_SIZE + 0.3, WALL_HEIGHT, 0.3, 0, WALL_HEIGHT / 2, -half - 0.15);
@@ -494,7 +510,8 @@ async function boot() {
   // ---------- Face-up detection ----------
   const q = new THREE.Quaternion();
   const v = new THREE.Vector3();
-  function getTopValue(cannonQuaternion) {
+  // Returns the face pointing up and how straight up it points (1 = lying flat).
+  function getTop(cannonQuaternion) {
     q.set(cannonQuaternion.x, cannonQuaternion.y, cannonQuaternion.z, cannonQuaternion.w);
     let best = FACE_MAP[0].value;
     let bestDot = -Infinity;
@@ -502,8 +519,9 @@ async function boot() {
       v.copy(f.axis).applyQuaternion(q);
       if (v.y > bestDot) { bestDot = v.y; best = f.value; }
     }
-    return best;
+    return { value: best, dot: bestDot };
   }
+  function getTopValue(cannonQuaternion) { return getTop(cannonQuaternion).value; }
 
   function remap(physicalValue) {
     if (pipMode === 6) return physicalValue;
@@ -523,15 +541,46 @@ async function boot() {
     });
     diceSumEl.innerHTML = `Sum: <strong>${sum}</strong>`;
     resultCard.style.display = 'block';
+
+    // Same result inside the tray, at the bottom of the scene.
+    sceneResult.innerHTML = '';
+    physicalValues.forEach((pv) => {
+      const chip = document.createElement('span');
+      chip.className = 'sr-die';
+      chip.textContent = `${remap(pv)}`;
+      if (pipMode !== 6) {
+        const small = document.createElement('small');
+        small.textContent = `(${pv})`;
+        chip.appendChild(small);
+      }
+      sceneResult.appendChild(chip);
+    });
+    if (physicalValues.length > 1) {
+      const total = document.createElement('span');
+      total.className = 'sr-sum';
+      total.textContent = `= ${sum}`;
+      sceneResult.appendChild(total);
+    }
+    sceneResult.hidden = false;
   };
 
+  // Top-down view over the dice, high enough that every die is in view.
+  // The view is shifted a little so the dice sit above the result shown at the bottom of the tray.
+  const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   function moveCameraOverDice(activeDice) {
     if (!cameraAnimToggle.checked) return;
     const centroid = new THREE.Vector3();
     activeDice.forEach((die) => centroid.add(die.body.position));
     centroid.divideScalar(activeDice.length);
-    const target = new THREE.Vector3(centroid.x, 3.4, centroid.z + 0.01);
-    const look = new THREE.Vector3(centroid.x, 0, centroid.z);
+    let reach = 0; // farthest die from the centre along x or z
+    activeDice.forEach((die) => {
+      reach = Math.max(reach, Math.abs(die.body.position.x - centroid.x), Math.abs(die.body.position.z - centroid.z));
+    });
+    reach += 0.8; // half a die across its diagonal, plus a margin
+    const look = new THREE.Vector3(centroid.x, 0, centroid.z + reach * 0.2);
+    // Half the visible width at the dice tops (y = 1) must cover 1.25 x reach.
+    const height = Math.max(3.4, (reach * 1.25) / TAN_HALF_FOV + 2 * DIE_HALF);
+    const target = new THREE.Vector3(look.x, height, look.z + 0.01);
     animateCameraTo(target, look, 1100);
   }
 
@@ -551,8 +600,9 @@ async function boot() {
     rolling = true;
     paused = false;
     settleStreak = 0;
+    stuckSince = 0;
     throwBtn.textContent = 'Abort';
-    resultCard.style.display = 'none';
+    hideResults();
     animateCameraTo(DEFAULT_CAM_POS, DEFAULT_LOOK, 450);
 
     const activeDice = dicePool.slice(0, diceCount);
@@ -560,7 +610,7 @@ async function boot() {
   }
 
   function doInstantThrow() {
-    resultCard.style.display = 'none';
+    hideResults();
     const activeDice = dicePool.slice(0, diceCount);
     const values = activeDice.map(() => Math.floor(Math.random() * 6) + 1);
     activeDice.forEach((die, i) => {
@@ -588,13 +638,90 @@ async function boot() {
       paused = false;
       settleStreak = 0;
       throwBtn.textContent = 'Throw';
-      resultCard.style.display = 'none';
+      hideResults();
     } else {
       paused = false;
     }
   }
 
+  // ---------- Shaking the tray (unsticks dice leaning on a wall or another die) ----------
+  let lastShakeAt = 0;
+  let shakeVisualStart = 0;
+  function shakeTray() {
+    if (!rolling || paused) return;
+    const now = performance.now();
+    if (now - lastShakeAt < SHAKE_COOLDOWN_MS) return;
+    lastShakeAt = now;
+    shakeVisualStart = now;
+    settleStreak = 0;
+    stuckSince = 0;
+    dicePool.slice(0, diceCount).forEach((die) => {
+      const b = die.body;
+      b.wakeUp();
+      // A hop up, drifting a little towards the middle so nothing jumps over the wall.
+      b.velocity.set(
+        b.velocity.x - b.position.x * 0.35 + (Math.random() - 0.5) * 1.0,
+        b.velocity.y + 2.2 + Math.random() * 0.8,
+        b.velocity.z - b.position.z * 0.35 + (Math.random() - 0.5) * 1.0
+      );
+      b.angularVelocity.set(
+        b.angularVelocity.x + (Math.random() - 0.5) * 6,
+        b.angularVelocity.y + (Math.random() - 0.5) * 6,
+        b.angularVelocity.z + (Math.random() - 0.5) * 6
+      );
+    });
+    navigator.vibrate?.(40);
+  }
+  function updateShakeVisual() {
+    if (!shakeVisualStart) return;
+    const t = (performance.now() - shakeVisualStart) / SHAKE_VISUAL_MS;
+    if (t >= 1) { trayGroup.position.set(0, 0, 0); shakeVisualStart = 0; return; }
+    const amp = 0.07 * (1 - t);
+    trayGroup.position.set(Math.sin(t * 38) * amp, 0, Math.cos(t * 31) * amp);
+  }
+
+  // A tap or click on the rim: the outer band of the tray picture, or a wall.
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const RIM_BAND = 0.12;
+  function isRimHit(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    if (x < RIM_BAND || x > 1 - RIM_BAND || y < RIM_BAND || y > 1 - RIM_BAND) return true;
+    ndc.set(x * 2 - 1, -(y * 2 - 1));
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.intersectObjects(wallMeshes, false).length > 0;
+  }
+  canvas.addEventListener('click', (e) => { if (isRimHit(e)) shakeTray(); });
+  canvas.addEventListener('pointermove', (e) => {
+    canvas.style.cursor = rolling && e.pointerType === 'mouse' && isRimHit(e) ? 'pointer' : '';
+  });
+
+  // Shaking the phone.
+  window.addEventListener('devicemotion', (e) => {
+    const a = e.acceleration;
+    let strength;
+    if (a && a.x != null) strength = Math.hypot(a.x, a.y, a.z);
+    else {
+      const g = e.accelerationIncludingGravity;
+      if (!g || g.x == null) return;
+      strength = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81);
+    }
+    if (strength > 13) shakeTray();
+  });
+  // iOS only reports motion after asking, and only from a tap: ask once, on the first throw.
+  let motionAsked = false;
+  function askForMotion() {
+    if (motionAsked) return;
+    motionAsked = true;
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().catch(() => {});
+    }
+  }
+
   throwBtn.addEventListener('click', () => {
+    askForMotion();
     if (rolling) { requestAbort(); return; }
     if (instantThrowToggle.checked) { doInstantThrow(); return; }
     startPhysicalThrow();
@@ -605,6 +732,7 @@ async function boot() {
   function animate() {
     requestAnimationFrame(animate);
     updateCameraAnim();
+    updateShakeVisual();
 
     const activeDice = dicePool.slice(0, diceCount);
 
@@ -634,7 +762,17 @@ async function boot() {
         );
         settleStreak = allSlow ? settleStreak + 1 : 0;
         if (settleStreak >= SETTLE_FRAMES_REQUIRED) {
-          finishRoll(activeDice);
+          // All dice are still. One that leans on a wall or another die has no clear top face:
+          // wait for a shake instead of reading a wrong number.
+          const stuck = activeDice.some((die) => getTop(die.body.quaternion).dot < FLAT_DOT);
+          if (!stuck) {
+            finishRoll(activeDice);
+          } else if (!stuckSince) {
+            stuckSince = performance.now();
+            showHint('A die is stuck — tap the rim of the tray or shake your phone.', AUTO_SHAKE_MS);
+          } else if (performance.now() - stuckSince > AUTO_SHAKE_MS) {
+            shakeTray();
+          }
         }
       }
     } else {
