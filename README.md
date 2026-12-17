@@ -103,7 +103,7 @@ The app shows a specific error message on-screen if either the library files or 
 
 ## Icons and link preview
 
-- `favicon.ico` at the root; `icons/` holds `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png` (also the logo in the header) and `og-image.png` (1200 × 630, link preview)
+- `favicon.ico` at the root; `icons/` holds `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `logo.svg` (the logo as a vector: header, About, manifest, `meta.json`) and `og-image.png` (1200 × 630, link preview)
 - `manifest.json` makes the app installable; `sw.js` keeps it working offline
 - `meta.json` describes the app for the Michels Apps overview (`apps.michels.world` may read it, see `_headers` / `netlify.toml`)
 

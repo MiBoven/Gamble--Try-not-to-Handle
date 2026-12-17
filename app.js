@@ -4,7 +4,7 @@
 // SETUP: see README.md for the vendor/ file layout.
 // The die model lives in ./models/D6.glb.
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Theme, menu, modals, toast (work even if Three.js/Cannon-es fail to load) ----------

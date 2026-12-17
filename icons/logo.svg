@@ -1,0 +1,53 @@
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<rect width="100" height="100" rx="22" fill="#131313"/>
+<rect x="6" y="6" width="88" height="88" rx="18" fill="none" stroke="#4f8cff" stroke-width="2" opacity="0.35"/>
+
+<!-- the panel: dice, coin and statistics -->
+<rect x="19" y="19" width="62" height="62" rx="8" fill="none" stroke="#4f8cff" stroke-width="3.6"/>
+
+<!-- a D6, slightly turned, showing five -->
+<g transform="rotate(8 33.5 34)">
+<rect x="25" y="25.5" width="17" height="17" rx="3.5" fill="none" stroke="#4f8cff" stroke-width="2.4"/>
+<g fill="#4f8cff">
+<circle cx="29.3" cy="29.8" r="1.7"/><circle cx="37.7" cy="29.8" r="1.7"/>
+<circle cx="33.5" cy="34" r="1.7"/>
+<circle cx="29.3" cy="38.2" r="1.7"/><circle cx="37.7" cy="38.2" r="1.7"/>
+</g>
+</g>
+
+<!-- a D20 -->
+<g fill="none" stroke="#4f8cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60.5 23.5L69.6 28.75V39.25L60.5 44.5L51.4 39.25V28.75Z"/>
+<path d="M60.5 29.5L65.3 37.7H55.7Z" stroke-width="1.6"/>
+<path d="M60.5 23.5V29.5M69.6 39.25L65.3 37.7M51.4 39.25L55.7 37.7M60.5 44.5L65.3 37.7M60.5 44.5L55.7 37.7M51.4 28.75L55.7 37.7M69.6 28.75L65.3 37.7" stroke-width="1.6"/>
+</g>
+
+<!-- a coin -->
+<circle cx="48" cy="54.5" r="6.4" fill="none" stroke="#4f8cff" stroke-width="2"/>
+<circle cx="48" cy="54.5" r="4" fill="#4f8cff"/>
+<path d="M47.1 52.6L48.5 51.9V57.2" fill="none" stroke="#131313" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- percent and bars: the statistics -->
+<g fill="none" stroke="#4f8cff" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
+<circle cx="28.4" cy="55.4" r="1.5"/>
+<circle cx="33.4" cy="61.4" r="1.5"/>
+<path d="M33.6 54.4L28.2 62.4"/>
+</g>
+<g fill="#4f8cff" opacity="0.6">
+<rect x="26.5" y="68.5" width="4" height="6.5" rx="1.3"/>
+<rect x="33.5" y="65" width="4" height="10" rx="1.3"/>
+<rect x="40.5" y="67" width="4" height="8" rx="1.3"/>
+</g>
+
+<!-- luck: a four-leaf clover in a badge over the panel's corner -->
+<circle cx="70.5" cy="70" r="17" fill="#131313"/>
+<circle cx="70.5" cy="70" r="13.5" fill="#4f8cff"/>
+<g fill="#131313" transform="translate(70.5 69.8) scale(0.74)">
+<path id="leaf" d="M0 -0.8C-1.2 -2.6 -4.6 -3.6 -4.6 -6.2C-4.6 -7.8 -3.3 -8.8 -2.1 -8.8C-1.1 -8.8 -0.3 -8.2 0 -7.4C0.3 -8.2 1.1 -8.8 2.1 -8.8C3.3 -8.8 4.6 -7.8 4.6 -6.2C4.6 -3.6 1.2 -2.6 0 -0.8Z"/>
+<use href="#leaf" transform="rotate(90)"/>
+<use href="#leaf" transform="rotate(180)"/>
+<use href="#leaf" transform="rotate(270)"/>
+<path d="M1.2 1.2Q4 5.4 7 7.6" fill="none" stroke="#131313" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<path d="M70.5 68.4L70.95 69.35L71.9 69.8L70.95 70.25L70.5 71.2L70.05 70.25L69.1 69.8L70.05 69.35Z" fill="#4f8cff"/>
+</svg>

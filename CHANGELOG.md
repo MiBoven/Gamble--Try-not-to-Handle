@@ -1,5 +1,8 @@
 # Changelog
 
+### 0.4.1 — 2026-12-17 — Logo as SVG
+- `icons/logo.svg`: the logo drawn as a vector, like the other Michels Apps — sharp at every size; used in the header, in About, in the manifest and for the Michels Apps overview (`meta.json`)
+
 ### 0.4.0 — 2026-12-17 — Michels Apps look
 - Header as in the other Michels Apps: logo, name and tagline, fullscreen button and a menu with Light/Dark mode, Help and About (version, licences, link to Michels Apps); the footer is gone
 - Logo and icons (favicon, Apple touch icon, Android icons) in `icons/`, `favicon.ico` at the root

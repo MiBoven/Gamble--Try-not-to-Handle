@@ -1,7 +1,7 @@
 /* Gamble service worker — offline support.
    App files: stale-while-revalidate. three.js, cannon-es and the dice models: cache-first in a
    cache of their own that survives app updates. */
-const CACHE = 'gamble-v0.4.0';
+const CACHE = 'gamble-v0.4.1';
 const ENGINE_CACHE = 'gamble-engine-three160-cannon020';
 const ASSETS = [
   '/',
@@ -10,6 +10,7 @@ const ASSETS = [
   '/app.js',
   '/manifest.json',
   '/favicon.ico',
+  '/icons/logo.svg',
   '/icons/favicon-16x16.png',
   '/icons/favicon-32x32.png',
   '/icons/apple-touch-icon.png',
