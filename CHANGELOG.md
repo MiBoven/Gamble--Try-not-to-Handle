@@ -1,5 +1,14 @@
 # Changelog
 
+### 0.8.0 — 2026-12-18 — Start page, German, every throw saved
+- New start page with three areas: *Roll dice* (the free roller), *Statistics* and *Games*; the logo leads back to it, the browser's back button works between the pages
+- German and English: *DE/EN* at the top next to the menu (the bold one is active), key *T* switches; English is the default
+- Every throw is saved with date and time in the browser (IndexedDB) for the statistics board; the old counters without dates are dropped
+- *Pin the tray*: the pin in its corner keeps the tray and the Throw button at the top of the screen while the page scrolls
+- Roll speed, instant roll and camera moved to *Settings* in the menu, which also has a *Games* section
+- Code split into modules (`js/`): languages, interface, storage, dice engine, free rolling
+- The reload warning and the *Players* placeholder are gone (everything is saved at once now)
+
 ### 0.7.0 — 2026-12-18 — Gentle shake, stacked dice
 - Shaking the tray no longer re-rolls the dice: each die hops a little and slides away from its neighbours and from the walls, without spin, so dice that lie flat keep their number; a leaning die loses its support and falls flat
 - Dice lying on top of other dice: their top number is counted, and a notice in the tray says so, with *Roll again* — the stacked throw is then taken out of the statistics

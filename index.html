@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131313">
-<meta name="description" content="Gamble — Try not to Handle. Physically simulated 3D dice: they tumble, bounce off the tray and settle, and the result is read off the die. Right in your browser, nothing is uploaded.">
+<meta name="description" content="Gamble — Try not to Handle. Physically simulated 3D dice, statistics of every throw and dice games with score sheet and probabilities. Right in your browser, nothing is uploaded.">
 <meta property="og:site_name" content="Michels Apps">
 <meta property="og:title" content="Gamble — Try not to Handle">
-<meta property="og:description" content="Roll real 3D dice with physics: they tumble, bounce off the tray and settle — right in your browser, nothing is uploaded.">
+<meta property="og:description" content="Roll real 3D dice with physics, keep statistics of every throw and play dice games — right in your browser, nothing is uploaded.">
 <meta property="og:image" content="https://gamble.michels.world/icons/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gamble — Try not to Handle">
-<meta name="twitter:description" content="Roll real 3D dice with physics: they tumble, bounce off the tray and settle — right in your browser, nothing is uploaded.">
+<meta name="twitter:description" content="Roll real 3D dice with physics, keep statistics of every throw and play dice games — right in your browser, nothing is uploaded.">
 <meta name="twitter:image" content="https://gamble.michels.world/icons/og-image.png">
 <meta name="twitter:image:alt" content="Gamble logo — Try not to Handle">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +35,7 @@
 <body>
 
 <header>
-  <div class="brand" id="brand" role="button" tabindex="0" title="Home" aria-label="Gamble — home">
+  <div class="brand" id="brand" role="button" tabindex="0" data-i18n-title="nav.home" aria-label="Gamble — home">
     <img src="icons/logo.svg" alt="" class="brand-logo" width="40" height="40">
     <div class="brand-text">
       <h1>Gamble</h1>
@@ -43,7 +43,8 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">
+    <button type="button" class="lang-toggle" id="langBtn" data-i18n-title="lang.title" data-i18n-aria="lang.title"><span class="lang-de">DE</span><span class="lang-sep">/</span><span class="lang-en">EN</span></button>
+    <button class="icon" id="fullscreenBtn" data-i18n-title="fullscreen" data-i18n-aria="fullscreen">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
     <div class="menu-wrap">
@@ -51,143 +52,210 @@
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <div class="dropdown" id="menu" hidden role="menu">
+        <button type="button" role="menuitem" id="settingsItem"><span class="mi-icon">⚙</span><span data-i18n="menu.settings">Settings</span></button>
         <button type="button" role="menuitem" id="themeItem"><span class="mi-icon">◐</span><span id="themeLabel">Light mode</span></button>
-        <button type="button" role="menuitem" id="helpItem"><span class="mi-icon">?</span>Help</button>
-        <button type="button" role="menuitem" id="aboutItem"><span class="mi-icon">ⓘ</span>About</button>
+        <button type="button" role="menuitem" id="helpItem"><span class="mi-icon">?</span><span data-i18n="menu.help">Help</span></button>
+        <button type="button" role="menuitem" id="aboutItem"><span class="mi-icon">ⓘ</span><span data-i18n="menu.about">About</span></button>
       </div>
     </div>
   </div>
 </header>
 
-<div class="tray-wrap">
+<!-- The tray: moved into the page that shows dice, parked here otherwise -->
+<div id="trayPark" hidden>
+<div class="tray-wrap" id="tray">
   <canvas id="scene"></canvas>
   <p class="loading" id="loadingMsg">Loading dice model…</p>
-  <p class="hint-banner" id="hintBanner" style="display:none;"></p>
-  <div class="scene-result" id="sceneResult" hidden aria-hidden="true"></div>
-  <div class="scene-notice" id="stackNotice" role="status" hidden>
-    <span id="stackNoticeText"></span>
-    <button type="button" id="stackRerollBtn">Roll again</button>
+  <p class="hint-banner" hidden></p>
+  <div class="scene-result" hidden></div>
+  <div class="scene-notice" role="status" hidden>
+    <span></span>
+    <button type="button" data-i18n="tray.rollAgain">Roll again</button>
   </div>
-</div>
-
-<button id="throwBtn" disabled>Throw</button>
-
-<div class="card">
-  <div class="row-label count-label"><span>Number of dice</span><output id="diceCountValue" for="diceCountRange">1</output></div>
-  <div class="count-control">
-    <button type="button" class="count-step" id="diceCountMinus" aria-label="One die less">−</button>
-    <input type="range" id="diceCountRange" min="1" max="20" value="1" aria-label="Number of dice">
-    <button type="button" class="count-step" id="diceCountPlus" aria-label="One die more">+</button>
-  </div>
-</div>
-
-<div class="card result-card" id="resultCard" style="display:none;">
-  <div class="row-label">Result</div>
-  <div class="dice-values" id="diceValues"></div>
-  <div class="sum" id="diceSum"></div>
-</div>
-
-<div class="card">
-  <div class="row-label">Roll speed</div>
-  <div class="segment" id="speedToggle">
-    <button type="button" class="seg-btn" data-speed="slow">Slow</button>
-    <button type="button" class="seg-btn active" data-speed="normal">Normal</button>
-    <button type="button" class="seg-btn" data-speed="fast">Fast</button>
-  </div>
-</div>
-
-<div class="card">
-  <div class="toggle-row">
-    <label for="instantThrowToggle">Instant roll (no animation)</label>
-    <input type="checkbox" id="instantThrowToggle">
-  </div>
-  <div class="toggle-row">
-    <label for="cameraAnimToggle">Camera moves over dice after roll</label>
-    <input type="checkbox" id="cameraAnimToggle" checked>
-  </div>
-</div>
-
-<div class="card">
-  <div class="row-label">Dice type</div>
-  <div class="segment" id="dieTypeToggle">
-    <button type="button" class="seg-btn active" data-type="d6">D6</button>
-  </div>
-  <p class="hint">More dice types (D4, D10, D12, D20, D50, D100, coin) are coming later.</p>
-</div>
-
-<div class="card">
-  <div class="row-label">Pip mode</div>
-  <div class="segment" id="pipModeToggle">
-    <button type="button" class="seg-btn active" data-mode="6">1–6</button>
-    <button type="button" class="seg-btn" data-mode="3">1–3 (doubled)</button>
-  </div>
-  <p class="hint" id="pipModeHint">Standard die: each number 1–6 appears once.</p>
-</div>
-
-<div class="card">
-  <button type="button" class="collapse-toggle" id="statsToggle">
-    <span>Statistics</span>
-    <span class="chev" id="statsChev">▾</span>
+  <button type="button" class="tray-pin" id="pinBtn">
+    <svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v6"/></svg>
   </button>
-  <div class="stats-body" id="statsBody" style="display:none;">
-    <p class="hint" id="statsSummary">No rolls yet.</p>
-    <div class="stats-bars" id="statsBars"></div>
-    <button type="button" id="statsResetBtn" class="ghost-btn">Reset statistics</button>
-  </div>
+</div>
 </div>
 
-<div class="card placeholder-card">
-  <div class="placeholder-row">
-    <span>Players</span>
-    <span class="badge">coming soon</span>
+<main>
+<!-- ===================== Home ===================== -->
+<section class="view" id="view-home">
+  <nav class="home-grid">
+    <a class="home-tile" href="#/roll">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>
+      <span class="tile-text"><strong data-i18n="home.roll">Roll dice</strong><span data-i18n="home.rollSub"></span></span>
+    </a>
+    <a class="home-tile" href="#/stats">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg></span>
+      <span class="tile-text"><strong data-i18n="home.stats">Statistics</strong><span data-i18n="home.statsSub"></span></span>
+    </a>
+    <a class="home-tile" href="#/games">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="10" rx="2"/><path d="M15 9.5l4.2-1.1a1.5 1.5 0 0 1 1.8 1.1l1.6 6a1.5 1.5 0 0 1-1 1.8L17 18.5"/><circle cx="8" cy="12" r="1.1" fill="currentColor"/></svg></span>
+      <span class="tile-text"><strong data-i18n="home.games">Games</strong><span data-i18n="home.gamesSub"></span></span>
+    </a>
+  </nav>
+</section>
+
+<!-- ===================== Free rolling ===================== -->
+<section class="view" id="view-roll" hidden>
+  <div class="view-head"><a class="back" href="#/" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 data-i18n="roll.title">Roll dice</h2></div>
+  <div class="stage" id="stageRoll">
+    <button id="throwBtn" class="throw-btn" disabled>Throw</button>
+  </div>
+
+  <div class="card">
+    <div class="row-label count-label"><span data-i18n="roll.count">Number of dice</span><output id="diceCountValue" for="diceCountRange">1</output></div>
+    <div class="count-control">
+      <button type="button" class="count-step" id="diceCountMinus" data-i18n-aria="roll.less">−</button>
+      <input type="range" id="diceCountRange" min="1" max="20" value="1" data-i18n-aria="roll.count">
+      <button type="button" class="count-step" id="diceCountPlus" data-i18n-aria="roll.more">+</button>
+    </div>
+  </div>
+
+  <div class="card result-card" id="resultCard" hidden>
+    <div class="row-label" data-i18n="roll.result">Result</div>
+    <div class="dice-values" id="diceValues"></div>
+    <div class="sum" id="diceSum"></div>
+  </div>
+
+  <div class="card">
+    <div class="row-label" data-i18n="roll.dieType">Dice type</div>
+    <div class="segment"><button type="button" class="seg-btn active">D6</button></div>
+    <p class="hint" data-i18n="roll.dieTypeHint"></p>
+  </div>
+
+  <div class="card">
+    <div class="row-label" data-i18n="roll.pipMode">Pip mode</div>
+    <div class="segment" id="pipModeToggle">
+      <button type="button" class="seg-btn" data-value="6">1–6</button>
+      <button type="button" class="seg-btn" data-value="3" data-i18n="roll.pip3">1–3 (doubled)</button>
+    </div>
+    <p class="hint" id="pipModeHint"></p>
+  </div>
+  <p class="hint center" data-i18n="roll.saved"></p>
+</section>
+
+<!-- ===================== Statistics ===================== -->
+<section class="view" id="view-stats" hidden>
+  <div class="view-head"><a class="back" href="#/" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 data-i18n="stats.title">Statistics</h2></div>
+  <div class="card"><p class="hint">Saved throws: <strong id="statsCount">0</strong> — the statistics board comes in the next version.</p></div>
+</section>
+
+<!-- ===================== Games ===================== -->
+<section class="view" id="view-games" hidden>
+  <div class="view-head"><a class="back" href="#/" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 data-i18n="games.title">Games</h2></div>
+  <div class="card"><p class="hint">Coming soon.</p></div>
+</section>
+</main>
+
+<!-- ===================== Settings ===================== -->
+<div class="modal-bg" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head"><h2 id="settingsTitle" data-i18n="settings.title">Settings</h2><button class="icon small" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h3 class="modal-section" data-i18n="settings.rolling">Rolling</h3>
+    <div class="row-label" data-i18n="settings.speed">Roll speed</div>
+    <div class="segment" id="speedToggle">
+      <button type="button" class="seg-btn" data-value="slow" data-i18n="settings.slow">Slow</button>
+      <button type="button" class="seg-btn" data-value="normal" data-i18n="settings.normal">Normal</button>
+      <button type="button" class="seg-btn" data-value="fast" data-i18n="settings.fast">Fast</button>
+    </div>
+    <div class="toggle-row spaced">
+      <label for="instantThrowToggle" data-i18n="settings.instant">Instant roll (no animation)</label>
+      <input type="checkbox" id="instantThrowToggle">
+    </div>
+    <div class="toggle-row">
+      <label for="cameraAnimToggle" data-i18n="settings.camera">Camera moves over dice after roll</label>
+      <input type="checkbox" id="cameraAnimToggle">
+    </div>
+    <p class="hint" data-i18n="settings.cameraHint"></p>
+    <h3 class="modal-section" data-i18n="settings.games">Games</h3>
+    <div class="row-label" data-i18n="settings.tapMode">Tapped dice are …</div>
+    <div class="segment" id="tapModeToggle">
+      <button type="button" class="seg-btn" data-value="reroll" data-i18n="settings.tapReroll">rolled again</button>
+      <button type="button" class="seg-btn" data-value="keep" data-i18n="settings.tapKeep">kept (safe)</button>
+    </div>
+    <p class="hint" data-i18n="settings.tapHint"></p>
   </div>
 </div>
 
 <!-- ===================== Help ===================== -->
 <div class="modal-bg" id="helpModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="modal-head"><h2 id="helpTitle">Help</h2><button class="icon small" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <details open><summary>Rolling</summary>
-      <p><strong>Throw</strong> rolls the dice in the tray. They tumble, bounce off the walls and each other, and once they lie still the number on top is read off each die. While the dice roll, the button becomes <strong>Abort</strong>: it pauses the roll and asks before it resets.</p>
-      <p>A die that jumps out of the tray is rolled again — a short notice says so.</p>
-      <p>The result is shown in the tray and below the buttons.</p>
-    </details>
-    <details><summary>Shaking the tray</summary>
-      <p>Sometimes a die gets stuck leaning against a wall or another die. The roll then waits: <strong>tap or click the rim of the tray</strong>, or <strong>shake your phone</strong>, and the tray gives a little jolt. It does not roll the dice again: they hop a little, are pushed apart and away from the walls, and dice that already lie flat keep their number. If nothing happens for a few seconds, the stuck die gets a nudge by itself.</p>
-      <p>If a die ends up lying flat on top of another one, its top number is counted and a notice says so. <strong>Roll again</strong> in that notice throws all dice once more; the stacked result is then taken out of the statistics.</p>
-    </details>
-    <details><summary>Options</summary>
-      <p><strong>Number of dice</strong>: 1 to 20 at once — the tray grows with the number of dice. With more than 6 dice the tray shows how often each number came up and the sum; every single die is listed under the buttons. <strong>Roll speed</strong>: Slow, Normal or Fast — changes how hard the dice are thrown and how fast the roll plays. <strong>Instant roll</strong> skips the animation and shows the result at once. <strong>Camera moves over dice</strong> glides the view above the dice after the roll, far enough out to see them all.</p>
-      <p><strong>Pip mode 1–3 (doubled)</strong> counts each number 1–3 twice, like a D3; the face actually rolled is shown in brackets.</p>
-    </details>
-    <details><summary>Statistics</summary>
-      <p>Every rolled face is counted, whatever the pip mode, and kept in this browser. <strong>Reset statistics</strong> clears it. Before a reload you are asked, so a roll history is not lost by accident.</p>
-    </details>
-    <details><summary>Offline</summary>
-      <p>After the first visit the app works without a connection. It can be installed as an app from the browser menu.</p>
-    </details>
+    <div class="modal-head"><h2 id="helpTitle" data-i18n="menu.help">Help</h2><button class="icon small" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div data-lang="en">
+      <details open><summary>Start page</summary>
+        <p><strong>Roll dice</strong> throws 1 to 20 dice freely. <strong>Statistics</strong> shows every throw ever made in this browser. <strong>Games</strong> has dice games with a score sheet. The logo always leads back here.</p>
+        <p><strong>DE/EN</strong> at the top switches the language (the bold one is active); on a keyboard the key <strong>T</strong> does the same.</p>
+      </details>
+      <details><summary>Rolling</summary>
+        <p><strong>Throw</strong> rolls the dice in the tray. They tumble, bounce off the walls and each other, and once they lie still the number on top is read off each die. While the dice roll, the button becomes <strong>Abort</strong>: it pauses the roll and asks before it resets.</p>
+        <p>A die that jumps out of the tray is rolled again — a short notice says so. The result is shown in the tray and below the buttons.</p>
+        <p>The pin in the corner of the tray <strong>pins</strong> it: it stays at the top of the screen while you scroll, together with its buttons.</p>
+      </details>
+      <details><summary>Shaking the tray</summary>
+        <p>Sometimes a die gets stuck leaning against a wall or another die. The roll then waits: <strong>tap or click the rim of the tray</strong>, or <strong>shake your phone</strong>, and the tray gives a little jolt. It does not roll the dice again: they hop a little, are pushed apart and away from the walls, and dice that already lie flat keep their number. If nothing happens for a few seconds, the stuck die gets a nudge by itself.</p>
+        <p>If a die ends up lying flat on top of another one, its top number is counted and a notice says so. <strong>Roll again</strong> in that notice throws all dice once more; the stacked result is then taken out of the statistics.</p>
+      </details>
+      <details><summary>Options</summary>
+        <p><strong>Number of dice</strong>: 1 to 20 at once — the tray grows with the number of dice. With 7 or more dice the tray shows how often each number came up and the sum; every single die is listed under the buttons. <strong>Pip mode 1–3 (doubled)</strong> counts each number 1–3 twice, like a D3; the face actually rolled is shown in brackets.</p>
+        <p>In the menu under <strong>Settings</strong>: roll speed, instant roll without animation, and whether the camera moves over the dice after a free roll.</p>
+      </details>
+      <details><summary>Offline and privacy</summary>
+        <p>Every throw is saved in this browser only. After the first visit the app works without a connection; it can be installed as an app from the browser menu.</p>
+      </details>
+    </div>
+    <div data-lang="de">
+      <details open><summary>Startseite</summary>
+        <p><strong>Würfeln</strong> wirft 1 bis 20 Würfel frei. <strong>Statistik</strong> zeigt jeden Wurf, der in diesem Browser gemacht wurde. Unter <strong>Spiele</strong> gibt es Würfelspiele mit Spielblock. Das Logo führt immer hierher zurück.</p>
+        <p><strong>DE/EN</strong> oben stellt die Sprache um (die fette ist aktiv); mit Tastatur geht das auch mit der Taste <strong>T</strong>.</p>
+      </details>
+      <details><summary>Würfeln</summary>
+        <p><strong>Werfen</strong> wirft die Würfel in die Schale. Sie rollen, prallen von den Wänden und voneinander ab, und sobald sie still liegen, wird die obere Zahl jedes Würfels abgelesen. Solange die Würfel rollen, heißt der Knopf <strong>Abbrechen</strong>: Er hält den Wurf an und fragt nach, bevor er ihn zurücksetzt.</p>
+        <p>Springt ein Würfel aus der Schale, wird er neu geworfen — ein kurzer Hinweis sagt das. Das Ergebnis steht in der Schale und unter den Knöpfen.</p>
+        <p>Die Nadel in der Ecke der Schale <strong>fixiert</strong> sie: Sie bleibt beim Scrollen oben auf dem Bildschirm, zusammen mit ihren Knöpfen.</p>
+      </details>
+      <details><summary>Schale rütteln</summary>
+        <p>Manchmal bleibt ein Würfel schief an einer Wand oder einem anderen Würfel hängen. Der Wurf wartet dann: <strong>Tippe oder klicke auf den Rand der Schale</strong> oder <strong>schüttle das Handy</strong>, und die Schale ruckelt kurz. Das ist kein neuer Wurf: Die Würfel hüpfen ein wenig, werden auseinander und von den Wänden weg geschoben, und Würfel, die schon flach liegen, behalten ihre Zahl. Passiert ein paar Sekunden nichts, bekommt der hängende Würfel von selbst einen Schubs.</p>
+        <p>Liegt ein Würfel flach auf einem anderen, wird seine obere Zahl gezählt und ein Hinweis sagt das. <strong>Neu werfen</strong> im Hinweis wirft alle Würfel noch einmal; der gestapelte Wurf wird dann aus der Statistik genommen.</p>
+      </details>
+      <details><summary>Optionen</summary>
+        <p><strong>Anzahl Würfel</strong>: 1 bis 20 auf einmal — die Schale wächst mit. Ab 7 Würfeln zeigt die Schale, wie oft jede Zahl kam, und die Summe; jeder einzelne Würfel steht unter den Knöpfen. <strong>Augenmodus 1–3 (doppelt)</strong> zählt jede Zahl 1–3 zweimal, wie ein D3; die geworfene Seite steht in Klammern.</p>
+        <p>Im Menü unter <strong>Einstellungen</strong>: Wurfgeschwindigkeit, Sofortwurf ohne Animation und ob die Kamera nach einem freien Wurf über die Würfel fährt.</p>
+      </details>
+      <details><summary>Offline und Datenschutz</summary>
+        <p>Jeder Wurf wird nur in diesem Browser gespeichert. Nach dem ersten Besuch funktioniert die App ohne Verbindung; über das Browsermenü lässt sie sich als App installieren.</p>
+      </details>
+    </div>
   </div>
 </div>
 
 <!-- ===================== About ===================== -->
 <div class="modal-bg" id="aboutModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <div class="modal-head"><h2 id="aboutTitle">About</h2><button class="icon small" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-head"><h2 id="aboutTitle" data-i18n="menu.about">About</h2><button class="icon small" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="about-brand">
       <img src="icons/logo.svg" alt="" width="56" height="56">
-      <div><strong>Gamble</strong><br><span class="hint">Try not to Handle · version <span id="aboutVersion"></span></span></div>
+      <div><strong>Gamble</strong><br><span class="hint">Try not to Handle · <span data-lang="en">version</span><span data-lang="de">Version</span> <span id="aboutVersion"></span></span></div>
     </div>
-    <p class="modal-sub">Physically simulated 3D dice — right in your browser. Nothing leaves your device: no uploads, no tracking, no cookies.</p>
-    <p class="modal-sub">3D view with <strong>three.js</strong> (MIT), physics with <strong>cannon-es</strong> (MIT). All included with the app — nothing is loaded from other sites.</p>
-    <p class="modal-sub">Part of <a href="https://apps.michels.world" target="_blank" rel="noopener">Michels Apps</a>.</p>
+    <div data-lang="en">
+      <p class="modal-sub">Physically simulated 3D dice, statistics and dice games — right in your browser. Nothing leaves your device: no uploads, no tracking, no cookies.</p>
+      <p class="modal-sub">3D view with <strong>three.js</strong> (MIT), physics with <strong>cannon-es</strong> (MIT). All included with the app — nothing is loaded from other sites.</p>
+      <p class="modal-sub">Part of <a href="https://apps.michels.world" target="_blank" rel="noopener">Michels Apps</a>.</p>
+    </div>
+    <div data-lang="de">
+      <p class="modal-sub">Physikalisch simulierte 3D-Würfel, Statistik und Würfelspiele — direkt im Browser. Nichts verlässt dein Gerät: keine Uploads, kein Tracking, keine Cookies.</p>
+      <p class="modal-sub">3D-Darstellung mit <strong>three.js</strong> (MIT), Physik mit <strong>cannon-es</strong> (MIT). Alles ist in der App enthalten — nichts wird von anderen Seiten geladen.</p>
+      <p class="modal-sub">Teil der <a href="https://apps.michels.world" target="_blank" rel="noopener">Michels Apps</a>.</p>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast" hidden></div>
 <div class="update-bar" id="updateBar" role="status" hidden>
-  <span>Gamble was updated.</span>
-  <button type="button" class="btn-primary" id="updateReload">Reload</button>
-  <button type="button" class="link-btn" id="updateLater">Later</button>
+  <span data-i18n="update.text">Gamble was updated.</span>
+  <button type="button" class="btn-primary" id="updateReload" data-i18n="update.reload">Reload</button>
+  <button type="button" class="link-btn" id="updateLater" data-i18n="update.later">Later</button>
 </div>
 
 <script type="module" src="app.js"></script>
