@@ -6,8 +6,10 @@ import { $, initUI, settings, setSetting } from './js/ui.js';
 import { createEngine } from './js/dice.js';
 import { initRoll } from './js/roll.js';
 import { initStats } from './js/stats.js';
+import { initGames } from './js/games.js';
+import { initYacht } from './js/yacht.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.10.0';
 window.GAMBLE_VERSION = VERSION;
 
 initUI(VERSION);
@@ -55,21 +57,30 @@ const views = {
   home: { el: $('view-home') },
   roll: { el: $('view-roll'), stage: 'stageRoll', ctl: initRoll({ engine, tray }) },
   stats: { el: $('view-stats'), ctl: initStats() },
-  games: { el: $('view-games') },
+  games: { el: $('view-games'), ctl: initGames() },
+  yacht: { el: $('view-yacht'), stage: 'stageYacht', ctl: initYacht({ engine, tray }) },
 };
 const routes = { '': 'home', roll: 'roll', stats: 'stats', games: 'games' };
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = h.match(/^games\/yacht\/([\w-]+)$/);
+  if (m) return { key: 'yacht', arg: m[1] };
+  return { key: routes[h] || 'home' };
+}
 
 let current = null;
+let currentArg = null;
 function route() {
-  const key = routes[location.hash.replace(/^#\/?/, '')] || 'home';
-  if (current && current !== key) views[current].ctl?.hide?.();
+  const { key, arg } = parseHash();
+  if (current && (current !== key || currentArg !== arg)) views[current].ctl?.hide?.();
   Object.entries(views).forEach(([k, v]) => { v.el.hidden = k !== key; });
   const view = views[key];
   if (view.stage) mountTray(view.stage);
   else if (tray.parentNode.id !== 'trayPark') $('trayPark').append(tray);
-  if (current !== key) window.scrollTo(0, 0);
+  if (current !== key || currentArg !== arg) window.scrollTo(0, 0);
   current = key;
-  view.ctl?.show?.();
+  currentArg = arg;
+  view.ctl?.show?.(arg);
 }
 window.addEventListener('hashchange', route);
 route();

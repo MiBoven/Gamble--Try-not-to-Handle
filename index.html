@@ -170,7 +170,45 @@
 <!-- ===================== Games ===================== -->
 <section class="view" id="view-games" hidden>
   <div class="view-head"><a class="back" href="#/" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 data-i18n="games.title">Games</h2></div>
-  <div class="card"><p class="hint">Coming soon.</p></div>
+  <div class="card game-card">
+    <div class="game-card-head">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="17" cy="17" r="1" fill="currentColor"/></svg></span>
+      <div class="tile-text"><strong data-i18n="y.name">Yacht</strong><span data-i18n="g.yachtSub"></span></div>
+    </div>
+    <button type="button" class="btn-primary wide" id="yachtNew" data-i18n="g.new">New game</button>
+    <div id="yachtOpen"></div>
+  </div>
+  <div id="gamesHistory"></div>
+  <p class="hint center" data-i18n="g.moreSoon"></p>
+</section>
+
+<!-- ===================== Yacht ===================== -->
+<section class="view" id="view-yacht" hidden>
+  <div class="view-head"><a class="back" href="#/games" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 id="yTitle">Yacht</h2></div>
+  <div class="stage" id="stageYacht">
+    <div class="turn-bar"><span id="yStatus"></span></div>
+    <div class="y-actions">
+      <button type="button" class="throw-btn" id="yThrow" disabled>Throw</button>
+      <button type="button" class="enter-btn" id="yEnter" hidden></button>
+    </div>
+    <p class="hint y-hint" id="yHint"></p>
+  </div>
+  <div class="card y-end" id="yEnd" hidden>
+    <div class="row-label" id="yEndTitle"></div>
+    <ol class="ranking" id="yRanking"></ol>
+    <label class="note-label" for="yNote" data-i18n="y.noteLabel">Notes on this game</label>
+    <textarea id="yNote" rows="4" data-i18n-placeholder="y.notePlaceholder"></textarea>
+    <div class="end-btns">
+      <a class="ghost-btn" href="#/games" data-i18n="y.toGames">All games</a>
+    </div>
+  </div>
+  <div class="card sheet-card">
+    <div class="sheet-tools">
+      <button type="button" class="link-btn" id="ySheetToggle" hidden></button>
+      <button type="button" class="link-btn" id="yProbBtn" hidden></button>
+    </div>
+    <div class="sheet-scroll"><table class="sheet" id="ySheet"></table></div>
+  </div>
 </section>
 </main>
 
@@ -201,6 +239,21 @@
       <button type="button" class="seg-btn" data-value="keep" data-i18n="settings.tapKeep">kept (safe)</button>
     </div>
     <p class="hint" data-i18n="settings.tapHint"></p>
+  </div>
+</div>
+
+<!-- ===================== New game ===================== -->
+<div class="modal-bg" id="setupModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-head"><h2 id="setupTitle" data-i18n="g.setupTitle">New game</h2><button class="icon small" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form id="setupForm">
+      <div class="row-label" data-i18n="g.players">Players</div>
+      <div id="setupPlayers"></div>
+      <datalist id="knownPlayers"></datalist>
+      <button type="button" class="link-btn" id="setupAdd">+ <span data-i18n="g.addPlayer">Add player</span></button>
+      <p class="hint" data-i18n="g.setupHint"></p>
+      <button type="submit" class="btn-primary wide" data-i18n="g.start">Start game</button>
+    </form>
   </div>
 </div>
 

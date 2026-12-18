@@ -1,5 +1,16 @@
 # Changelog
 
+### 0.10.0 — 2026-12-18 — Games: Yacht
+- *Games* page with the first game, **Yacht** (the classic five-dice game: ones to sixes with a 35 bonus from 63, three and four of a kind, full house, small and large straight, Yacht, chance; the Yacht counts once, a second one has to go elsewhere or a row is struck)
+- New game with 1 to 6 players taking turns on this device; names are remembered
+- Five dice in the tray, up to three throws per turn: tap dice in the tray, or their numbers at the bottom of the tray, to choose them (they get a frame); the dice that are not thrown again move to the left edge, behind a line, and can still be chosen later
+- *Settings → Games*: tapped dice are rolled again (default) or kept
+- The numbers at the bottom of the tray are sorted and never cover the dice (the camera stays above the whole tray)
+- Score sheet under the tray: every free row shows the points the dice would give; the box in front of a row marks it to *watch*; tap a number to choose that row, then *Enter* (or *Strike* for 0 points) — after any throw, not only the third
+- With several players only the player whose turn it is is shown; *All players* shows every column, scrolling sideways while the row names stay in place
+- Every game is saved after each step and can be continued later, also after closing the browser; when it ends, the ranking and a text field for notes appear
+- Overlays in the tray are no longer squeezed to half its width
+
 ### 0.9.0 — 2026-12-18 — Statistics board
 - *Statistics* page: every saved throw, with filters for the period (all time, today, 7 days, 30 days, this year, or any custom from–to), the last 10/100/1000 throws, the number of dice per throw (e.g. only 3× D6), the source (free rolling or a game) and the player
 - Key figures (throws, dice, average per die, period covered), how often each number came up compared to a fair die, sums of the dice when one number of dice is chosen (against the exact chance of each sum), throws over time (per hour, day or month), longest run of the same number, most frequent and rarest number

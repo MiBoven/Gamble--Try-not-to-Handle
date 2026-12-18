@@ -100,8 +100,8 @@ export function createEngine({ tray, settings, showHint }) {
     function defaultCamPos() { return new THREE.Vector3(0, 7.2, 6.4).multiplyScalar(traySize / MIN_TRAY_SIZE); }
     const DEFAULT_LOOK = new THREE.Vector3(0, 0, 0);
     // Game mode: straight above the tray, shifted so the bottom of the picture is free for the numbers.
-    const GAME_CAM_POS = new THREE.Vector3(0, 11.2, 1.9);
-    const GAME_LOOK = new THREE.Vector3(0, 0, 0.75);
+    const GAME_CAM_POS = new THREE.Vector3(0, 12.4, 1.6);
+    const GAME_LOOK = new THREE.Vector3(0, 0, 0.55);
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     camera.position.copy(defaultCamPos());
     let lookTarget = DEFAULT_LOOK.clone();
@@ -222,19 +222,28 @@ export function createEngine({ tray, settings, showHint }) {
 
     // ---------- Dice ----------
     const dicePool = []; // { mesh, body, frame, shown, inWorld, kept, selected, slide }
-    const frameMat = new THREE.MeshBasicMaterial({ color: 0x4f8cff });
+    const frameMat = new THREE.MeshBasicMaterial({ color: 0x4f8cff, depthTest: false, transparent: true });
     function makeFrame() {
-      // A square frame on the floor around a die (big enough for any turn of the die).
+      // A square frame around the top of a die, turned like the die, drawn on top of everything.
       const g = new THREE.Group();
-      const L = 1.56, W = 0.09, H = 0.03;
+      const L = 1.24, W = 0.1, H = 0.02;
       [[L, W, 0, -L / 2 + W / 2], [L, W, 0, L / 2 - W / 2], [W, L, -L / 2 + W / 2, 0], [W, L, L / 2 - W / 2, 0]].forEach(([w, d, x, z]) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), frameMat);
-        m.position.set(x, H / 2 + 0.003, z);
+        m.position.set(x, 0, z);
+        m.renderOrder = 10;
         g.add(m);
       });
       g.visible = false;
       scene.add(g);
       return g;
+    }
+    const axisX = new THREE.Vector3();
+    function placeFrame(die) {
+      const b = die.body;
+      axisX.set(1, 0, 0).applyQuaternion(new THREE.Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w));
+      if (Math.abs(axisX.y) > 0.7) axisX.set(0, 0, 1).applyQuaternion(new THREE.Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w));
+      die.frame.position.set(b.position.x, b.position.y + DIE_HALF + 0.02, b.position.z);
+      die.frame.rotation.set(0, Math.atan2(-axisX.z, axisX.x), 0);
     }
     function createDie(templateMesh, index) {
       const mesh = templateMesh.clone();
@@ -687,7 +696,7 @@ export function createEngine({ tray, settings, showHint }) {
         if (!die.shown) return;
         die.mesh.position.copy(die.body.position);
         die.mesh.quaternion.copy(die.body.quaternion);
-        if (die.frame.visible) die.frame.position.set(die.body.position.x, 0, die.body.position.z);
+        if (die.frame.visible) placeFrame(die);
       });
       renderer.render(scene, camera);
     }
