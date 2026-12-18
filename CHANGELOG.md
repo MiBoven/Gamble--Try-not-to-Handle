@@ -1,5 +1,12 @@
 # Changelog
 
+### 0.9.0 — 2026-12-18 — Statistics board
+- *Statistics* page: every saved throw, with filters for the period (all time, today, 7 days, 30 days, this year, or any custom from–to), the last 10/100/1000 throws, the number of dice per throw (e.g. only 3× D6), the source (free rolling or a game) and the player
+- Key figures (throws, dice, average per die, period covered), how often each number came up compared to a fair die, sums of the dice when one number of dice is chosen (against the exact chance of each sum), throws over time (per hour, day or month), longest run of the same number, most frequent and rarest number
+- *Is the die fair?*: a χ² test with a plain-language answer
+- Every chart shows its numbers on hover or tap and can be shown as a table
+- Export as JSON: the raw throws or a summary, both for the filters chosen; import a throws file (only new throws are added); delete all throws
+
 ### 0.8.0 — 2026-12-18 — Start page, German, every throw saved
 - New start page with three areas: *Roll dice* (the free roller), *Statistics* and *Games*; the logo leads back to it, the browser's back button works between the pages
 - German and English: *DE/EN* at the top next to the menu (the bold one is active), key *T* switches; English is the default

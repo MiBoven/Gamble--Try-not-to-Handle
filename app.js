@@ -5,9 +5,10 @@ import { t, onLangChange } from './js/i18n.js';
 import { $, initUI, settings, setSetting } from './js/ui.js';
 import { createEngine } from './js/dice.js';
 import { initRoll } from './js/roll.js';
-import * as db from './js/db.js';
+import { initStats } from './js/stats.js';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';
+window.GAMBLE_VERSION = VERSION;
 
 initUI(VERSION);
 
@@ -53,14 +54,10 @@ function mountTray(stageId) {
 const views = {
   home: { el: $('view-home') },
   roll: { el: $('view-roll'), stage: 'stageRoll', ctl: initRoll({ engine, tray }) },
-  stats: { el: $('view-stats'), ctl: { show: showStatsPlaceholder } },
+  stats: { el: $('view-stats'), ctl: initStats() },
   games: { el: $('view-games') },
 };
 const routes = { '': 'home', roll: 'roll', stats: 'stats', games: 'games' };
-
-async function showStatsPlaceholder() {
-  $('statsCount').textContent = String(await db.countRolls());
-}
 
 let current = null;
 function route() {

@@ -139,7 +139,32 @@
 <!-- ===================== Statistics ===================== -->
 <section class="view" id="view-stats" hidden>
   <div class="view-head"><a class="back" href="#/" data-i18n-aria="nav.back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h2 data-i18n="stats.title">Statistics</h2></div>
-  <div class="card"><p class="hint">Saved throws: <strong id="statsCount">0</strong> — the statistics board comes in the next version.</p></div>
+  <div class="card filters">
+    <label class="filter"><span data-i18n="st.period">Period</span><select id="stPeriod"></select></label>
+    <div class="filter-custom" id="stCustom" hidden>
+      <label class="filter"><span data-i18n="st.from">From</span><input type="datetime-local" id="stFrom"></label>
+      <label class="filter"><span data-i18n="st.to">To</span><input type="datetime-local" id="stTo"></label>
+    </div>
+    <label class="filter"><span data-i18n="st.last">Throws</span><select id="stLast"></select></label>
+    <label class="filter"><span data-i18n="st.dice">Dice per throw</span><select id="stDice"></select></label>
+    <label class="filter"><span data-i18n="st.source">Source</span><select id="stSource"></select></label>
+    <label class="filter" id="stPlayerWrap" hidden><span data-i18n="st.player">Player</span><select id="stPlayer"></select></label>
+    <button type="button" class="link-btn filter-reset" id="stReset" data-i18n="st.reset">Reset filters</button>
+  </div>
+  <p class="hint center" id="stEmpty" data-i18n="st.empty" hidden></p>
+  <div id="stOut"></div>
+  <div class="card">
+    <div class="row-label" data-i18n="st.data">Data</div>
+    <div class="data-btns">
+      <button type="button" class="ghost-btn" id="stExportRaw" data-i18n="st.exportRaw"></button>
+      <button type="button" class="ghost-btn" id="stExportSum" data-i18n="st.exportSum"></button>
+      <button type="button" class="ghost-btn" id="stImport" data-i18n="st.import"></button>
+      <button type="button" class="ghost-btn danger" id="stClear" data-i18n="st.clear"></button>
+    </div>
+    <input type="file" id="stImportFile" accept="application/json,.json" hidden>
+    <p class="hint" data-i18n="st.exportHint"></p>
+  </div>
+  <div class="chart-tip" id="chartTip" role="tooltip" hidden></div>
 </section>
 
 <!-- ===================== Games ===================== -->
