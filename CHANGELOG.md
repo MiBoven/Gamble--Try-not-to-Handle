@@ -1,5 +1,10 @@
 # Changelog
 
+### 0.14.0 — 2026-12-18 — Worked chances in the help
+- Help → *Yacht: worked chances*: the basic rules (favourable / all orders, the opposite event, independent dice, several tries) and nine worked examples with the formula and the numbers put in: one certain number with 1, 2 and 3 throws (1/6, 11/36, 91/216), one of two numbers (open straight), two of the same number with two dice (1/36, 121/1296 — also by cases), two different numbers with two dice (2/36, 212/1296, 13112/46656 by cases), a pair, at least k of a number with five dice (binomial distribution with p = 1 − (5/6)^L), one throw of five dice (counted), several throws with the best choice (the step-by-step rule) and expected points
+- Help → *Calculator*: 1 to 5 dice, tap which are kept already and what is wanted (certain numbers, n the same, full house, small or large straight), 1 to 3 throws; shows the exact chance for the next throw and with all throws, the table of how it is computed and, for one wanted number, the short way with the binomial distribution; every example has a button that sets it up there
+- The exact chances work with any number of dice from 1 to 5
+
 ### 0.13.0 — 2026-12-18 — Gentler shake, how chances are computed
 - Shaking the tray no longer turns dice that already lie flat: they only slide a little, and for a moment they can turn around the upright axis only, so a bump cannot tip them onto another number; only leaning or stacked dice get the full jolt
 - *Chances*: tap any number (next throw, end of the turn, best choice, expected points) to see how it is computed — the formula with the numbers put in (favourable / all orders, the binomial distribution for ones to sixes and for a number already kept), and a table of every result of the next throw with its chance, the dice kept after it and its share of the total

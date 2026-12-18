@@ -4,7 +4,7 @@
   "tagline": "Try not to Handle",
   "description": "Physikalisch simulierte 3D-Würfel im Browser, mit Startseite für drei Bereiche. Würfeln: 1 bis 20 Würfel rollen mit echter Physik durch eine Schale, das Ergebnis wird direkt vom Würfel abgelesen. Statistik: Jeder Wurf wird gespeichert, filterbar nach Zeitraum, Anzahl Würfel, Spiel und Spieler, mit Fairness-Test und JSON-Export. Spiele: Yacht für bis zu 6 Spieler mit Spielblock, Würfel zum Neuwerfen antippen und genauen Chancen für jede Zeile; jedes Spiel wird gespeichert, mit Notizen. Deutsch und Englisch, läuft offline, nichts wird hochgeladen.",
   "icon": "/icons/logo.svg",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "tags": [
     "würfel",
     "3d",

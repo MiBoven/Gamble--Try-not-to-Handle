@@ -36,6 +36,7 @@ Physically simulated 3D dice, statistics of every throw and dice games — entir
 - Up to three throws per turn: tap dice in the tray, or their sorted numbers at the bottom of the tray, to choose them (they get a frame). *Settings → Games* decides whether tapped dice are thrown again (default) or kept. Dice not thrown again stand at the left edge behind a line and can still be chosen later
 - Score sheet: points the dice would give in every free row, a box to **watch** rows, tap a number and *Enter* after any throw; with several players only the current one is shown, *All players* scrolls sideways with the row names fixed
 - **Chances** for every watched row, computed exactly: next throw, by the end of the turn (current choice, then best play), best choice now (with the dice to keep), expected points; ones to sixes with "at least 1–5", three/four of a kind and Yacht for any number or the number kept; dice can be tapped in the window; tap any number to see how it is computed (formula with the numbers put in, binomial distribution where it applies, table of every result of the next throw)
+- **Help → Yacht: worked chances**: nine worked examples with the formulas and the numbers put in (one number with 1/2/3 throws, one of two numbers, two of the same number, two different numbers, a pair, at least k of a number via the binomial distribution, one throw of five dice, several throws with the best choice, expected points), each with a button that opens it in the **calculator**: choose 1–5 dice, the ones already kept, a target (certain numbers, n the same, full house, straights) and 1–3 throws, and see the exact chance with its way of computing
 - Every game is saved after each step and can be continued later; at the end a ranking and notes; **Played games** lists every game (opens to notes — editable any time —, the full sheet, continue, delete) and exports them as JSON
 
 ### General
@@ -108,6 +109,7 @@ The app shows a specific error message on-screen if either the library files or 
 - `js/yacht-rules.js` — Yacht rows and scoring
 - `js/yacht-prob.js` — exact chances (dynamic programming over all kept dice and throws)
 - `js/yacht-chances.js` — the *Chances* window
+- `js/yacht-lab.js` — the dice calculator in the help
 - `sw.js` — service worker (offline)
 - `manifest.json`, `meta.json`, `_headers`, `netlify.toml` — app manifest, Michels Apps entry, headers
 - `icons/`, `favicon.ico` — logo and icons

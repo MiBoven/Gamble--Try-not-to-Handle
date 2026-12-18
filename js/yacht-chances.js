@@ -78,12 +78,77 @@ addStrings({
 const ORDER = ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes', 'three', 'four', 'full', 'small', 'large', 'yacht', 'chance'];
 const KIND = { three: 3, four: 4, yacht: 5 };
 
-function pct(x) {
+export function pct(x) {
   if (x >= 0.99995) return '100 %';
   if (x <= 0) return '0 %';
   if (x < 0.001) return `< ${fmtNum(0.1, 1)} %`;
   return `${fmtNum(x * 100, 1)} %`;
 }
+
+const dice = (d) => (d && d.length ? d.join(' ') : '—');
+const pct2 = (x) => `${fmtNum(x * 100, 2)} %`;
+const num2 = (x) => fmtNum(x, 2);
+
+// The way to one number: kind 'next' | 'end' | 'best' | 'exp'. n: dice in play.
+export function explainHtml(kind, { tg, expF, kept, rollsLeft, bk, n = 5 }) {
+  const isExp = kind === 'exp';
+  const f = isExp ? expF : tg.f;
+  const K = [...(kind === 'best' ? bk : kept)].sort();
+  const b = breakdown(f, { kept: K, rollsLeft: kind === 'next' ? 1 : rollsLeft, n });
+  const out = [`<div class="x-box"><div class="x-title">${t('x.how')}</div>`];
+  if (kind === 'best') out.push(`<p>${t('x.best', { k: dice(K) })}</p>`);
+  if (b.r === 0) out.push(`<p>${t('x.noThrow')}</p>`);
+  else out.push(`<p>${t('x.setup', { k: dice(K), r: b.r, total: fmtNum(b.total), n: b.rows.length })}</p>`);
+  const fmtVal = isExp ? num2 : pct2;
+  const fmtShort = isExp ? num2 : (x) => (x === 1 ? '1' : x === 0 ? '0' : fmtNum(x, 4));
+
+  if (kind === 'next') {
+    const fav = b.rows.filter((r) => r.now);
+    const N = fav.reduce((a, r) => a + r.ways, 0);
+    out.push(`<div class="x-formula">P = ${t('x.fav')} / ${t('x.all')}<br>= ${fmtNum(N)} / 6<sup>${b.r}</sup> = ${fmtNum(N)} / ${fmtNum(b.total)} = <b>${pct2(N / b.total)}</b></div>`);
+    if (tg.v) {
+      const c = countOf(K, tg.v);
+      const m = Math.max(0, tg.n - c);
+      if (m === 0) out.push(`<p>${t('x.done')}</p>`);
+      else if (m > b.r) out.push(`<p>${t('x.never', { v: tg.v })}</p>`);
+      else {
+        const terms = [];
+        let sum = 0;
+        for (let j = m; j <= b.r; j++) {
+          const v = choose(b.r, j) * (1 / 6) ** j * (5 / 6) ** (b.r - j);
+          sum += v;
+          terms.push(`C(${b.r},${j}) · (1/6)<sup>${j}</sup> · (5/6)<sup>${b.r - j}</sup> = ${choose(b.r, j)} · ${fmtNum(1 / 6 ** j, 5)} · ${fmtNum((5 / 6) ** (b.r - j), 4)} = ${fmtNum(v, 5)}`);
+        }
+        out.push(`<p>${t('x.binom', { m, r: b.r, v: tg.v, c })}</p>`);
+        out.push(`<div class="x-formula">P = Σ<sub>k=${m}…${b.r}</sub> C(${b.r},k) · (1/6)<sup>k</sup> · (5/6)<sup>${b.r}−k</sup><br>${terms.map((x) => `+ ${x}`).join('<br>')}<br>= <b>${pct2(sum)}</b></div>`);
+        out.push(`<p class="x-note">${t('x.binomC', { v: tg.v })}</p>`);
+      }
+    }
+    if (fav.length && b.r > 0) {
+      fav.sort((x, y) => y.ways - x.ways || x.add.join('').localeCompare(y.add.join('')));
+      out.push(`<p>${t('x.favList')}</p><div class="x-table-wrap"><table class="x-table"><thead><tr><th>${t('x.colW')}</th><th>${t('x.colWays')}</th><th>${t('x.colP')}</th></tr></thead><tbody>${
+        fav.map((r) => `<tr><td>${dice(r.add)}</td><td>${r.ways}</td><td>${r.ways}/${b.total}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th>${t('x.sum')}</th><th>${fmtNum(N)}</th><th>${pct2(N / b.total)}</th></tr></tfoot></table></div>`);
+    }
+  } else {
+    const star = isExp ? 'E*' : 'P*';
+    const lhs = isExp ? 'E' : 'P';
+    out.push(`<div class="x-formula">${lhs} = Σ<sub>w</sub> P(w) · ${star}(${dice(K) === '—' ? '' : `${dice(K)} ∪ `}w)<br>P(w) = ${t('x.colWays')} / 6<sup>${b.r}</sup></div>`);
+    out.push(`<p class="x-note">${isExp ? t('x.expStar') : b.L > 0 ? t(b.L === 1 ? 'x.endStar1' : 'x.endStar', { L: b.L }) : t('x.endLast')}</p>`);
+    const rows = b.rows.map((r) => ({ ...r, contrib: r.p * r.after }));
+    const total = rows.reduce((a, r) => a + r.contrib, 0);
+    const shown = rows.filter((r) => r.contrib > 1e-12).sort((x, y) => y.contrib - x.contrib);
+    const hidden = rows.length - shown.length;
+    const keepCol = b.L > 0;
+    out.push(`<div class="x-table-wrap"><table class="x-table"><thead><tr><th>${t('x.colW')}</th><th>${t('x.colP')}</th>${keepCol ? `<th>${t('x.colKeep')}</th>` : ''}<th>${star}</th><th>${t('x.colContrib')}</th></tr></thead><tbody>${
+      shown.map((r) => `<tr><td>${dice(r.add)}</td><td>${r.ways}/${b.total}</td>${keepCol ? `<td>${r.keep && r.keep.length === 5 ? `${dice(r.keep)} (${t('x.stop')})` : dice(r.keep)}</td>` : ''}<td>${fmtShort(r.after)}</td><td>${fmtVal(r.contrib)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th colspan="${keepCol ? 4 : 3}">${t('x.sum')} = ${lhs}</th><th>${fmtVal(total)}</th></tr></tfoot></table></div>`);
+    if (hidden) out.push(`<p class="x-note">${t('x.hidden', { n: hidden })}</p>`);
+  }
+  out.push('</div>');
+  return out.join('');
+}
+
 
 // state(): { game, turn, thrown (indices thrown next), sheet }, toggleDie(i), rowName(r)
 export function initChances({ state, toggleDie, rowName }) {
@@ -91,70 +156,6 @@ export function initChances({ state, toggleDie, rowName }) {
   const options = {}; // row -> chosen option ('any', a number for a value, or k for the upper rows)
   let isOpen = false;
   let explainOpen = null; // 'row|kind' whose way of computing is shown
-
-  const dice = (d) => (d && d.length ? d.join(' ') : '—');
-  const pct2 = (x) => `${fmtNum(x * 100, 2)} %`;
-  const num2 = (x) => fmtNum(x, 2);
-
-  // The way to one number: kind 'next' | 'end' | 'best' | 'exp'.
-  function explainHtml(kind, { tg, expF, kept, rollsLeft, bk }) {
-    const isExp = kind === 'exp';
-    const f = isExp ? expF : tg.f;
-    const K = [...(kind === 'best' ? bk : kept)].sort();
-    const b = breakdown(f, { kept: K, rollsLeft: kind === 'next' ? 1 : rollsLeft });
-    const out = [`<div class="x-box"><div class="x-title">${t('x.how')}</div>`];
-    if (kind === 'best') out.push(`<p>${t('x.best', { k: dice(K) })}</p>`);
-    if (b.r === 0) out.push(`<p>${t('x.noThrow')}</p>`);
-    else out.push(`<p>${t('x.setup', { k: dice(K), r: b.r, total: fmtNum(b.total), n: b.rows.length })}</p>`);
-    const fmtVal = isExp ? num2 : pct2;
-    const fmtShort = isExp ? num2 : (x) => (x === 1 ? '1' : x === 0 ? '0' : fmtNum(x, 4));
-
-    if (kind === 'next') {
-      const fav = b.rows.filter((r) => r.now);
-      const N = fav.reduce((a, r) => a + r.ways, 0);
-      out.push(`<div class="x-formula">P = ${t('x.fav')} / ${t('x.all')}<br>= ${fmtNum(N)} / 6<sup>${b.r}</sup> = ${fmtNum(N)} / ${fmtNum(b.total)} = <b>${pct2(N / b.total)}</b></div>`);
-      if (tg.v) {
-        const c = countOf(K, tg.v);
-        const m = Math.max(0, tg.n - c);
-        if (m === 0) out.push(`<p>${t('x.done')}</p>`);
-        else if (m > b.r) out.push(`<p>${t('x.never', { v: tg.v })}</p>`);
-        else {
-          const terms = [];
-          let sum = 0;
-          for (let j = m; j <= b.r; j++) {
-            const v = choose(b.r, j) * (1 / 6) ** j * (5 / 6) ** (b.r - j);
-            sum += v;
-            terms.push(`C(${b.r},${j}) · (1/6)<sup>${j}</sup> · (5/6)<sup>${b.r - j}</sup> = ${choose(b.r, j)} · ${fmtNum(1 / 6 ** j, 5)} · ${fmtNum((5 / 6) ** (b.r - j), 4)} = ${fmtNum(v, 5)}`);
-          }
-          out.push(`<p>${t('x.binom', { m, r: b.r, v: tg.v, c })}</p>`);
-          out.push(`<div class="x-formula">P = Σ<sub>k=${m}…${b.r}</sub> C(${b.r},k) · (1/6)<sup>k</sup> · (5/6)<sup>${b.r}−k</sup><br>${terms.map((x) => `+ ${x}`).join('<br>')}<br>= <b>${pct2(sum)}</b></div>`);
-          out.push(`<p class="x-note">${t('x.binomC', { v: tg.v })}</p>`);
-        }
-      }
-      if (fav.length && b.r > 0) {
-        fav.sort((x, y) => y.ways - x.ways || x.add.join('').localeCompare(y.add.join('')));
-        out.push(`<p>${t('x.favList')}</p><div class="x-table-wrap"><table class="x-table"><thead><tr><th>${t('x.colW')}</th><th>${t('x.colWays')}</th><th>${t('x.colP')}</th></tr></thead><tbody>${
-          fav.map((r) => `<tr><td>${dice(r.add)}</td><td>${r.ways}</td><td>${r.ways}/${b.total}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><th>${t('x.sum')}</th><th>${fmtNum(N)}</th><th>${pct2(N / b.total)}</th></tr></tfoot></table></div>`);
-      }
-    } else {
-      const star = isExp ? 'E*' : 'P*';
-      const lhs = isExp ? 'E' : 'P';
-      out.push(`<div class="x-formula">${lhs} = Σ<sub>w</sub> P(w) · ${star}(${dice(K) === '—' ? '' : `${dice(K)} ∪ `}w)<br>P(w) = ${t('x.colWays')} / 6<sup>${b.r}</sup></div>`);
-      out.push(`<p class="x-note">${isExp ? t('x.expStar') : b.L > 0 ? t(b.L === 1 ? 'x.endStar1' : 'x.endStar', { L: b.L }) : t('x.endLast')}</p>`);
-      const rows = b.rows.map((r) => ({ ...r, contrib: r.p * r.after }));
-      const total = rows.reduce((a, r) => a + r.contrib, 0);
-      const shown = rows.filter((r) => r.contrib > 1e-12).sort((x, y) => y.contrib - x.contrib);
-      const hidden = rows.length - shown.length;
-      const keepCol = b.L > 0;
-      out.push(`<div class="x-table-wrap"><table class="x-table"><thead><tr><th>${t('x.colW')}</th><th>${t('x.colP')}</th>${keepCol ? `<th>${t('x.colKeep')}</th>` : ''}<th>${star}</th><th>${t('x.colContrib')}</th></tr></thead><tbody>${
-        shown.map((r) => `<tr><td>${dice(r.add)}</td><td>${r.ways}/${b.total}</td>${keepCol ? `<td>${r.keep && r.keep.length === 5 ? `${dice(r.keep)} (${t('x.stop')})` : dice(r.keep)}</td>` : ''}<td>${fmtShort(r.after)}</td><td>${fmtVal(r.contrib)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><th colspan="${keepCol ? 4 : 3}">${t('x.sum')} = ${lhs}</th><th>${fmtVal(total)}</th></tr></tfoot></table></div>`);
-      if (hidden) out.push(`<p class="x-note">${t('x.hidden', { n: hidden })}</p>`);
-    }
-    out.push('</div>');
-    return out.join('');
-  }
 
   function target(row, opt) {
     const ui = UPPER.indexOf(row);

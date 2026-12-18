@@ -299,8 +299,74 @@
         <p><strong>Chances</strong> shows, for every watched row, the exact chance of reaching it: with the next throw, by the end of the turn (with the dice chosen now, then playing on as well as possible) and — when it is better — if other dice were kept now, plus the points you can expect. For ones to sixes you choose how many are needed (at least 1 to 5), for three/four of a kind and the Yacht any number or the number you already keep. The dice can be tapped right there, and the chances change at once. Tap any number to see how it is computed: the formula with the numbers put in and a table of every result of the next throw.</p>
         <p>With several players only the player whose turn it is is shown; <em>All players</em> shows everyone, sideways. Every game is saved after each step and can be continued later. When it ends, notes can be written — they can be changed any time under <em>Played games</em>, where every game can be opened, deleted or exported as JSON.</p>
       </details>
-      <details><summary>Offline and privacy</summary>
-        <p>Every throw is saved in this browser only. After the first visit the app works without a connection; it can be installed as an app from the browser menu.</p>
+      <details class="math"><summary>Yacht: worked chances</summary>
+        <p><strong>The basic rules.</strong> A fair die shows each number with 1/6. With n dice there are 6<sup>n</sup> equally likely orders — think of the dice as different, say each in its own colour. Everything else follows from this:</p>
+        <div class="x-formula">P = favourable orders / 6<sup>n</sup><br>P(not A) = 1 − P(A)<br>P(A and B) = P(A) · P(B) &nbsp;<small>(independent dice)</small><br>P(at least once in L tries) = 1 − (1 − p)<sup>L</sup></div>
+
+        <h4>1. One certain number with one die</h4>
+        <p>Say four 6s lie there and the fifth 6 is missing for the Yacht. One try works with p = 1/6 and fails with 5/6. With two tries it only fails if both fail:</p>
+        <div class="x-formula">1 throw: P = 1/6 ≈ <b>16.67 %</b><br>2 throws: P = 1 − (5/6)² = 1 − 25/36 = 11/36 ≈ <b>30.56 %</b><br>3 throws: P = 1 − (5/6)³ = 1 − 125/216 = 91/216 ≈ <b>42.13 %</b></div>
+        <p>The same by cases: either it works at once (1/6), or only after a miss (5/6 · 1/6): 6/36 + 5/36 = 11/36.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":1,"need":[6],"rolls":2}'>▶ Try it in the calculator</button></p>
+
+        <h4>2. One of two numbers</h4>
+        <p>2-3-4-5 lie there; a 1 or a 6 makes the large straight. Now 2 of the 6 faces are favourable, p = 2/6 = 1/3:</p>
+        <div class="x-formula">1 throw: P = 2/6 ≈ <b>33.33 %</b><br>2 throws: P = 1 − (4/6)² = 1 − 16/36 = 20/36 = 5/9 ≈ <b>55.56 %</b><br>3 throws: P = 1 − (4/6)³ = 1 − 64/216 = 19/27 ≈ <b>70.37 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"dice":[2,3,4,5],"mode":"large","rolls":2}'>▶ Try it in the calculator</button></p>
+
+        <h4>3. Two of the same certain number with two dice</h4>
+        <p>Three 6s lie there, two 6s are missing for the Yacht. With one throw both dice must show the 6:</p>
+        <div class="x-formula">1 throw: P = 1/6 · 1/6 = 1/36 ≈ <b>2.78 %</b></div>
+        <p>With two throws every 6 is kept. So each of the two dice has two tries and gets its 6 with 11/36 (example 1), independently of the other:</p>
+        <div class="x-formula">2 throws: P = (11/36)² = 121/1296 ≈ <b>9.34 %</b><br>3 throws: P = (91/216)² = 8281/46656 ≈ <b>17.75 %</b></div>
+        <p>To check, by the cases after the first throw: both 6 (1 of 36 orders), exactly one 6 (6-x or x-6 with x ≠ 6: 2 · 5 = 10), no 6 (5 · 5 = 25). Then nothing is missing, one 6 (1/6) or two 6s (1/36):</p>
+        <div class="x-formula">P = 1/36 · 1 + 10/36 · 1/6 + 25/36 · 1/36<br>= 36/1296 + 60/1296 + 25/1296 = 121/1296 ✓</div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"need":[6,6],"rolls":2}'>▶ Try it in the calculator</button></p>
+
+        <h4>4. Two different certain numbers with two dice</h4>
+        <p>1-2-3 lie there; the 4 and the 5 are missing for the large straight. 4-5 and 5-4 are favourable, two orders — twice as many as for two 6s:</p>
+        <div class="x-formula">1 throw: P = 2/36 = 1/18 ≈ <b>5.56 %</b></div>
+        <p>With two throws a simple power no longer works, since each die can bring either number. So split by the first throw: both there (2 of 36), exactly one of them (20 orders hold a 4 or a 5, minus the 2 with both = 18), none (4 · 4 = 16). Then nothing is missing, one number with one die (1/6), or both again (2/36):</p>
+        <div class="x-formula">2 throws: P = 2/36 · 1 + 18/36 · 1/6 + 16/36 · 2/36<br>= 72/1296 + 108/1296 + 32/1296 = 212/1296 ≈ <b>16.36 %</b><br>3 throws: P = 2/36 · 1 + 18/36 · 11/36 + 16/36 · 212/1296<br>= 13112/46656 ≈ <b>28.10 %</b></div>
+        <p>With three throws the values for two throws stand in for “then”: 11/36 for one number (example 1) and 212/1296 for both. In a real game the 1-2-3 are there as well: with three throws it sometimes pays to throw the 1 again and go for 2-3-4-5-6 — that gives 29.02 %. The calculator with 5 dice finds this.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"need":[4,5],"rolls":2}'>▶ Try it in the calculator</button></p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"dice":[1,2,3],"mode":"large","rolls":3}'>▶ With 5 dice and three throws</button></p>
+
+        <h4>5. Two of any same number (a pair)</h4>
+        <p>If any number will do, the first die may show anything; only the second one has to match:</p>
+        <div class="x-formula">1 throw: P = 6/36 = 1/6 ≈ <b>16.67 %</b><br>2 throws: P = 1 − (5/6)² = 11/36 ≈ <b>30.56 %</b></div>
+        <p>With five dice a pair is almost certain. Without a pair all five would have to differ: 6 · 5 · 4 · 3 · 2 = 720 orders.</p>
+        <div class="x-formula">P = 1 − 720/7776 ≈ <b>90.74 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"mode":"same","k":2,"rolls":2}'>▶ Try it in the calculator</button></p>
+
+        <h4>6. At least k times the number v with five dice</h4>
+        <p>For ones to sixes, or three/four of a kind of one certain number: keeping every v and throwing the rest again gives every die L tries. Each one shows the v in the end with p = 1 − (5/6)<sup>L</sup>, independently. That is a binomial distribution; C(5, j) = 5! / (j! · (5 − j)!) counts which j of the 5 dice show the v:</p>
+        <div class="x-formula">P(at least k) = Σ<sub>j=k…5</sub> C(5, j) · p<sup>j</sup> · (1 − p)<sup>5−j</sup></div>
+        <p>Example: at least three 6s in a whole turn (L = 3, p = 91/216 ≈ 0.4213):</p>
+        <div class="x-formula">P = 10 · p³ · (1 − p)² + 5 · p⁴ · (1 − p) + p⁵<br>≈ 0.25042 + 0.09115 + 0.01327 = 0.35484… ≈ <b>35.48 %</b><br>A Yacht of 6s: p⁵ = (91/216)⁵ ≈ <b>1.33 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"need":[6,6,6],"rolls":3}'>▶ Try it in the calculator</button></p>
+
+        <h4>7. One throw of five dice</h4>
+        <p>There are 6<sup>5</sup> = 7776 orders; count how many are favourable:</p>
+        <div class="x-formula">Yacht: 6 (one per number) → 6/7776 ≈ <b>0.08 %</b><br>
+        Large straight: 2 · 5! = 2 · 120 = 240 → <b>3.09 %</b><br>
+        Full House: 6 · 5 · C(5,3) = 6 · 5 · 10 = 300 → <b>3.86 %</b><br>
+        At least 4 the same: 6 · 5 · 5 + 6 = 156 → <b>2.01 %</b><br>
+        At least 3 the same: 6 · C(5,3) · 5 · 4 + 300 + 156 = 1656 → <b>21.30 %</b><br>
+        Small straight: 1200 (counted) → <b>15.43 %</b></div>
+        <p>Full house: 6 numbers for the three, 5 for the pair, C(5,3) = 10 ways to choose which three dice show the three. Large straight: 1-2-3-4-5 or 2-3-4-5-6, each in 5! = 120 orders.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"mode":"full","rolls":1}'>▶ Try it in the calculator</button></p>
+
+        <h4>8. Several throws with the best choice</h4>
+        <p>For straights, full house or n of a kind of any number the dice depend on each other, and which ones to keep changes with every throw. Then there is no short formula any more, but this computation step by step (H = the five dice, K = the ones kept, w = the result of the thrown ones):</p>
+        <div class="x-formula">P(H, 0) = 1 if H reaches the target, else 0<br>P(H, L) = max<sub>K ⊆ H</sub> Σ<sub>w</sub> P(w) · P(K ∪ w, L − 1)<br>P(w) = orders of w / 6<sup>r</sup> &nbsp;<small>(r = dice thrown)</small></div>
+        <p>The app works this out exactly for every possible choice K — that is the table under “How is this computed?” in the chances window. From scratch with three throws:</p>
+        <div class="x-formula">Yacht <b>4.60 %</b><br>Large straight <b>26.11 %</b><br>Small straight <b>61.54 %</b><br>Full House <b>36.29 %</b><br>Four of a kind <b>29.08 %</b><br>Three of a kind <b>74.32 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"mode":"same","k":5,"rolls":3}'>▶ Try it in the calculator</button></p>
+
+        <h4>9. Expected points</h4>
+        <p>Expected points are the average over many turns: E = Σ P(result) · points. One die gives (1 + 2 + … + 6) / 6 = 3.5 on average. With one more throw, throwing again pays for a 1 to 3, since a new throw gives 3.5 on average:</p>
+        <div class="x-formula">E<sub>1</sub> = 3.5<br>E<sub>2</sub> = (4 + 5 + 6)/6 + 3/6 · 3.5 = 2.5 + 1.75 = 4.25<br>E<sub>3</sub> = (5 + 6)/6 + 4/6 · 4.25 = 11/6 + 17/6 = 28/6 ≈ 4.67<br>Chance: 5 · E<sub>3</sub> = 140/6 ≈ <b>23.33</b> points</div>
       </details>
     </div>
     <div data-lang="de">
@@ -333,6 +399,85 @@
         <p><strong>Chancen</strong> zeigt für jede beobachtete Zeile die genaue Chance, sie zu schaffen: mit dem nächsten Wurf, bis zum Ende des Zuges (mit der jetzigen Auswahl, danach bestmöglich weitergespielt) und — wenn das besser ist — falls jetzt andere Würfel behalten würden, dazu die erwarteten Punkte. Bei Einsern bis Sechsern wählst du, wie viele es sein sollen (mindestens 1 bis 5), bei Dreier-/Viererpasch und Yacht eine beliebige Zahl oder die, die du schon behältst. Die Würfel lassen sich direkt dort antippen, die Chancen ändern sich sofort. Tippe auf eine Zahl, um den Rechenweg zu sehen: die Formel mit eingesetzten Zahlen und eine Tabelle aller Ergebnisse des nächsten Wurfs.</p>
         <p>Bei mehreren Spielern wird nur gezeigt, wer dran ist; <em>Alle Spieler</em> zeigt alle, seitlich scrollbar. Jedes Spiel wird nach jedem Schritt gespeichert und kann später weitergehen. Am Ende kann ein Text geschrieben werden — er lässt sich jederzeit unter <em>Gespielte Spiele</em> ändern, wo jedes Spiel aufgeklappt, gelöscht oder als JSON exportiert werden kann.</p>
       </details>
+      <details class="math"><summary>Yacht: Rechenbeispiele</summary>
+        <p><strong>Die Grundregeln.</strong> Ein fairer Würfel zeigt jede Zahl mit 1/6. Bei n Würfeln gibt es 6<sup>n</sup> gleich wahrscheinliche Reihenfolgen — man denkt sich die Würfel unterscheidbar, etwa verschieden farbig. Daraus folgt alles Weitere:</p>
+        <div class="x-formula">P = günstige Reihenfolgen / 6<sup>n</sup><br>P(nicht A) = 1 − P(A)<br>P(A und B) = P(A) · P(B) &nbsp;<small>(unabhängige Würfel)</small><br>P(mindestens einmal in L Versuchen) = 1 − (1 − p)<sup>L</sup></div>
+
+        <h4>1. Eine bestimmte Zahl mit einem Würfel</h4>
+        <p>Zum Beispiel liegen vier 6er, die fünfte 6 fehlt zur Yacht. Ein Versuch gelingt mit p = 1/6 und misslingt mit 5/6. Bei zwei Versuchen misslingt es nur, wenn beide misslingen:</p>
+        <div class="x-formula">1 Wurf: P = 1/6 ≈ <b>16,67 %</b><br>2 Würfe: P = 1 − (5/6)² = 1 − 25/36 = 11/36 ≈ <b>30,56 %</b><br>3 Würfe: P = 1 − (5/6)³ = 1 − 125/216 = 91/216 ≈ <b>42,13 %</b></div>
+        <p>Dasselbe über die Fälle: Entweder klappt es gleich (1/6), oder erst nach einem Fehlwurf (5/6 · 1/6): 6/36 + 5/36 = 11/36.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":1,"need":[6],"rolls":2}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>2. Eine von zwei Zahlen</h4>
+        <p>2-3-4-5 liegen; eine 1 oder eine 6 macht die große Straße. Jetzt sind 2 der 6 Seiten günstig, p = 2/6 = 1/3:</p>
+        <div class="x-formula">1 Wurf: P = 2/6 ≈ <b>33,33 %</b><br>2 Würfe: P = 1 − (4/6)² = 1 − 16/36 = 20/36 = 5/9 ≈ <b>55,56 %</b><br>3 Würfe: P = 1 − (4/6)³ = 1 − 64/216 = 19/27 ≈ <b>70,37 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"dice":[2,3,4,5],"mode":"large","rolls":2}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>3. Zwei gleiche bestimmte Zahlen mit zwei Würfeln</h4>
+        <p>Drei 6er liegen, zwei 6er fehlen zur Yacht. Mit einem Wurf müssen beide Würfel die 6 zeigen:</p>
+        <div class="x-formula">1 Wurf: P = 1/6 · 1/6 = 1/36 ≈ <b>2,78 %</b></div>
+        <p>Mit zwei Würfen wird jede 6 behalten. Also hat jeder der beiden Würfel zwei Versuche und schafft seine 6 mit 11/36 (Beispiel 1), unabhängig vom anderen:</p>
+        <div class="x-formula">2 Würfe: P = (11/36)² = 121/1296 ≈ <b>9,34 %</b><br>3 Würfe: P = (91/216)² = 8281/46656 ≈ <b>17,75 %</b></div>
+        <p>Zur Probe über die Fälle nach dem ersten Wurf: beide 6 (1 von 36 Reihenfolgen), genau eine 6 (6-x oder x-6 mit x ≠ 6: 2 · 5 = 10), keine 6 (5 · 5 = 25). Danach fehlt nichts, eine 6 (1/6) oder zwei 6er (1/36):</p>
+        <div class="x-formula">P = 1/36 · 1 + 10/36 · 1/6 + 25/36 · 1/36<br>= 36/1296 + 60/1296 + 25/1296 = 121/1296 ✓</div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"need":[6,6],"rolls":2}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>4. Zwei verschiedene bestimmte Zahlen mit zwei Würfeln</h4>
+        <p>1-2-3 liegen, die 4 und die 5 fehlen zur großen Straße. Günstig sind 4-5 und 5-4, also zwei Reihenfolgen — doppelt so viele wie bei zwei 6ern:</p>
+        <div class="x-formula">1 Wurf: P = 2/36 = 1/18 ≈ <b>5,56 %</b></div>
+        <p>Mit zwei Würfen hilft keine einfache Potenz mehr, weil beide Würfel jede der beiden Zahlen liefern können. Also nach dem ersten Wurf unterscheiden: beide da (2 von 36), genau eine davon (20 Reihenfolgen enthalten eine 4 oder 5, minus die 2 mit beiden = 18), keine (4 · 4 = 16). Danach fehlt nichts, eine Zahl mit einem Würfel (1/6) oder wieder beide (2/36):</p>
+        <div class="x-formula">2 Würfe: P = 2/36 · 1 + 18/36 · 1/6 + 16/36 · 2/36<br>= 72/1296 + 108/1296 + 32/1296 = 212/1296 ≈ <b>16,36 %</b><br>3 Würfe: P = 2/36 · 1 + 18/36 · 11/36 + 16/36 · 212/1296<br>= 13112/46656 ≈ <b>28,10 %</b></div>
+        <p>Bei drei Würfen stehen für „danach“ die Werte mit zwei Würfen ein: 11/36 für eine Zahl (Beispiel 1) und 212/1296 für beide. Im echten Spiel liegen noch 1-2-3 dabei: Mit drei Würfen lohnt es sich manchmal, auch die 1 neu zu werfen und auf 2-3-4-5-6 zu gehen — das bringt 29,02 %. Das findet der Rechner mit 5 Würfeln.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"need":[4,5],"rolls":2}'>▶ Im Rechner ausprobieren</button></p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"dice":[1,2,3],"mode":"large","rolls":3}'>▶ Mit 5 Würfeln und drei Würfen</button></p>
+
+        <h4>5. Zwei gleiche beliebige Zahlen (ein Paar)</h4>
+        <p>Ist egal, welche Zahl, darf der erste Würfel alles zeigen; nur der zweite muss passen:</p>
+        <div class="x-formula">1 Wurf: P = 6/36 = 1/6 ≈ <b>16,67 %</b><br>2 Würfe: P = 1 − (5/6)² = 11/36 ≈ <b>30,56 %</b></div>
+        <p>Mit fünf Würfeln ist ein Paar fast sicher. Ohne Paar müssten alle fünf verschieden sein: 6 · 5 · 4 · 3 · 2 = 720 Reihenfolgen.</p>
+        <div class="x-formula">P = 1 − 720/7776 ≈ <b>90,74 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":2,"mode":"same","k":2,"rolls":2}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>6. Mindestens k-mal die Zahl v mit fünf Würfeln</h4>
+        <p>Für Einser bis Sechser oder einen Pasch einer bestimmten Zahl: Wer jede v behält und den Rest neu wirft, gibt jedem Würfel L Versuche. Jeder zeigt am Ende unabhängig mit p = 1 − (5/6)<sup>L</sup> die v. Das ist eine Binomialverteilung; C(5, j) = 5! / (j! · (5 − j)!) zählt, welche j der 5 Würfel die v zeigen:</p>
+        <div class="x-formula">P(mind. k) = Σ<sub>j=k…5</sub> C(5, j) · p<sup>j</sup> · (1 − p)<sup>5−j</sup></div>
+        <p>Beispiel: mindestens drei 6er in einem ganzen Zug (L = 3, p = 91/216 ≈ 0,4213):</p>
+        <div class="x-formula">P = 10 · p³ · (1 − p)² + 5 · p⁴ · (1 − p) + p⁵<br>≈ 0,25042 + 0,09115 + 0,01327 = 0,35484… ≈ <b>35,48 %</b><br>Yacht aus lauter 6ern: p⁵ = (91/216)⁵ ≈ <b>1,33 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"need":[6,6,6],"rolls":3}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>7. Ein Wurf mit fünf Würfeln</h4>
+        <p>Es gibt 6<sup>5</sup> = 7776 Reihenfolgen; gezählt wird, wie viele günstig sind:</p>
+        <div class="x-formula">Yacht: 6 (eine pro Zahl) → 6/7776 ≈ <b>0,08 %</b><br>
+        Große Straße: 2 · 5! = 2 · 120 = 240 → <b>3,09 %</b><br>
+        Full House: 6 · 5 · C(5,3) = 6 · 5 · 10 = 300 → <b>3,86 %</b><br>
+        Mind. 4 gleiche: 6 · 5 · 5 + 6 = 156 → <b>2,01 %</b><br>
+        Mind. 3 gleiche: 6 · C(5,3) · 5 · 4 + 300 + 156 = 1656 → <b>21,30 %</b><br>
+        Kleine Straße: 1200 (abgezählt) → <b>15,43 %</b></div>
+        <p>Full House: 6 Zahlen für den Drilling, 5 für das Paar, C(5,3) = 10 Möglichkeiten, welche drei Würfel den Drilling zeigen. Große Straße: 1-2-3-4-5 oder 2-3-4-5-6, jede in 5! = 120 Reihenfolgen.</p>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"mode":"full","rolls":1}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>8. Mehrere Würfe mit der besten Wahl</h4>
+        <p>Bei Straßen, Full House oder einem Pasch beliebiger Zahl hängen die Würfel voneinander ab, und welche man behält, ändert sich mit jedem Wurf. Dann gibt es keine kurze Formel mehr, sondern diese Rechnung Schritt für Schritt (H = die fünf Würfel, K = die behaltenen, w = das Ergebnis der geworfenen):</p>
+        <div class="x-formula">P(H, 0) = 1 wenn H das Ziel erreicht, sonst 0<br>P(H, L) = max<sub>K ⊆ H</sub> Σ<sub>w</sub> P(w) · P(K ∪ w, L − 1)<br>P(w) = Reihenfolgen von w / 6<sup>r</sup> &nbsp;<small>(r = geworfene Würfel)</small></div>
+        <p>Die App rechnet das für jede mögliche Auswahl K genau aus — das ist die Tabelle unter „Wie wird das berechnet?“ im Chancen-Fenster. Von null an mit drei Würfen:</p>
+        <div class="x-formula">Yacht <b>4,60 %</b><br>Große Straße <b>26,11 %</b><br>Kleine Straße <b>61,54 %</b><br>Full House <b>36,29 %</b><br>Viererpasch <b>29,08 %</b><br>Dreierpasch <b>74,32 %</b></div>
+        <p><button type="button" class="link-btn lab-try" data-lab-preset='{"n":5,"mode":"same","k":5,"rolls":3}'>▶ Im Rechner ausprobieren</button></p>
+
+        <h4>9. Erwartete Punkte</h4>
+        <p>Erwartete Punkte sind der Mittelwert über viele Züge: E = Σ P(Ergebnis) · Punkte. Ein Würfel bringt im Mittel (1 + 2 + … + 6) / 6 = 3,5. Darf er noch einmal, lohnt sich Neuwerfen bei 1 bis 3, denn neu gibt es im Mittel 3,5:</p>
+        <div class="x-formula">E<sub>1</sub> = 3,5<br>E<sub>2</sub> = (4 + 5 + 6)/6 + 3/6 · 3,5 = 2,5 + 1,75 = 4,25<br>E<sub>3</sub> = (5 + 6)/6 + 4/6 · 4,25 = 11/6 + 17/6 = 28/6 ≈ 4,67<br>Chance: 5 · E<sub>3</sub> = 140/6 ≈ <b>23,33</b> Punkte</div>
+      </details>
+    </div>
+    <details class="math" id="labDetails"><summary data-i18n="lab.title">Calculator: try it yourself</summary>
+      <div id="yachtLab" class="lab"></div>
+    </details>
+    <div data-lang="en">
+      <details><summary>Offline and privacy</summary>
+        <p>Every throw is saved in this browser only. After the first visit the app works without a connection; it can be installed as an app from the browser menu.</p>
+      </details>
+    </div>
+    <div data-lang="de">
       <details><summary>Offline und Datenschutz</summary>
         <p>Jeder Wurf wird nur in diesem Browser gespeichert. Nach dem ersten Besuch funktioniert die App ohne Verbindung; über das Browsermenü lässt sie sich als App installieren.</p>
       </details>

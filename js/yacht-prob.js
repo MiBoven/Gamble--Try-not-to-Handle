@@ -3,6 +3,7 @@
 // W(K, L): expected value when the dice K are kept, the others are thrown, and L more throws follow,
 //          each time keeping the dice that are best for the target.
 // V(H, L): expected value of the hand H with L throws left, choosing the best dice to keep.
+// n: the number of dice in play (5 in Yacht; fewer for the examples in the help).
 
 const key = (a) => a.join('');
 
@@ -42,7 +43,7 @@ function keeps(hand) {
 
 const merge = (a, b) => [...a, ...b].sort();
 
-export function solver(f) {
+export function solver(f, n = 5) {
   const memoV = new Map();
   const memoW = new Map();
   function V(hand, L) {
@@ -58,7 +59,7 @@ export function solver(f) {
     const k = `${L}|${key(K)}`;
     if (memoW.has(k)) return memoW.get(k);
     let sum = 0;
-    for (const o of outcomes(5 - K.length)) sum += o.p * V(merge(K, o.add), L);
+    for (const o of outcomes(n - K.length)) sum += o.p * V(merge(K, o.add), L);
     memoW.set(k, sum);
     return sum;
   }
@@ -70,9 +71,9 @@ export function solver(f) {
 //   end:  by the end of the turn, keeping `kept` now and playing on as well as possible;
 //   best: by the end of the turn when the best dice are kept now (null before the first throw).
 // rollsLeft: throws still allowed in this turn (3 before the first throw). hand: the five dice now.
-export function evaluate(f, { hand, kept, rollsLeft }) {
+export function evaluate(f, { hand, kept, rollsLeft, n = 5 }) {
   if (rollsLeft <= 0) { const v = f([...hand].sort()); return { now: v, next: v, end: v, best: v }; }
-  const s = solver(f);
+  const s = solver(f, n);
   const K = [...kept].sort();
   const next = s.W(K, 0);
   const end = s.W(K, rollsLeft - 1);
@@ -89,12 +90,12 @@ export const maxCount = (d) => Math.max(...[1, 2, 3, 4, 5, 6].map((v) => countOf
 //   ways: how many of the 6^r orders give it, p = ways / 6^r,
 //   now: target right after this throw,
 //   after: the value from there on with the best play (= now when no throw follows), keep: the dice kept then.
-export function breakdown(f, { kept, rollsLeft }) {
+export function breakdown(f, { kept, rollsLeft, n = 5 }) {
   const K = [...kept].sort();
-  const r = 5 - K.length;
+  const r = n - K.length;
   const total = 6 ** r;
   const L = rollsLeft - 1; // throws left after the next one
-  const s = solver(f);
+  const s = solver(f, n);
   const rows = outcomes(r).map((o) => {
     const hand = merge(K, o.add);
     const now = f(hand);

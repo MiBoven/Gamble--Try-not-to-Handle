@@ -8,8 +8,9 @@ import { initRoll } from './js/roll.js';
 import { initStats } from './js/stats.js';
 import { initGames } from './js/games.js';
 import { initYacht } from './js/yacht.js';
+import { initLab } from './js/yacht-lab.js';
 
-export const VERSION = '0.13.0';
+export const VERSION = '0.14.0';
 window.GAMBLE_VERSION = VERSION;
 
 initUI(VERSION);
@@ -60,6 +61,17 @@ const views = {
   games: { el: $('view-games'), ctl: initGames() },
   yacht: { el: $('view-yacht'), stage: 'stageYacht', ctl: initYacht({ engine, tray }) },
 };
+// The calculator in the help; the "try it" buttons of the worked examples fill it in.
+const lab = initLab();
+$('helpModal').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lab-preset]');
+  if (!b) return;
+  lab.preset(JSON.parse(b.dataset.labPreset));
+  const box = $('labDetails');
+  box.open = true;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 const routes = { '': 'home', roll: 'roll', stats: 'stats', games: 'games' };
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');

@@ -538,3 +538,20 @@ button.c-cell:hover, button.c-exp:hover { border-color: var(--accent); }
 .x-table th:first-child, .x-table td:first-child { text-align: left; }
 .x-table thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--text-secondary); font-weight: 600; }
 .x-table tfoot th { position: sticky; bottom: 0; background: var(--surface-2); font-weight: 800; }
+
+/* ---------- Help: worked chances and the calculator ---------- */
+.modal details.math h4 { font-size: 13.5px; margin: 18px 0 0; }
+.modal details.math .x-formula { font-size: 14px; }
+.modal details.math .x-formula small { font-family: system-ui, sans-serif; font-size: 11.5px; color: var(--text-secondary); }
+.modal details p:has(> .lab-try) { margin-top: 4px; }
+.lab-try { font-size: 13px; padding: 2px 0; }
+.lab { margin-top: 6px; font-size: 13px; }
+.lab .hint { margin: 6px 0; }
+.lab-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 10px 0 2px; }
+.lab-line > span:first-child { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); min-width: 100px; }
+.lab-line .segment { flex: 1 1 auto; flex-wrap: wrap; }
+.lab-line .c-dice { justify-content: flex-start; margin: 0; flex-wrap: wrap; }
+.lab-after { font-size: 12.5px; color: var(--text-secondary); }
+.lab .x-note { margin: 2px 0 0; }
+.lab .ch-row { margin-top: 14px; }
+.c-die.wanted { background: color-mix(in srgb, var(--accent) 25%, #f4f4f2); box-shadow: 0 0 0 1px var(--accent) inset; }
