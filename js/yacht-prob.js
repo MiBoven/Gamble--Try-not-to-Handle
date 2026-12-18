@@ -83,3 +83,37 @@ export function evaluate(f, { hand, kept, rollsLeft }) {
 // ---------- Targets ----------
 export const countOf = (d, v) => d.reduce((n, x) => n + (x === v), 0);
 export const maxCount = (d) => Math.max(...[1, 2, 3, 4, 5, 6].map((v) => countOf(d, v)));
+
+// ---------- The way to the result (for the "how is this computed" view) ----------
+// Every possible result w of the next throw (the dice not kept), with
+//   ways: how many of the 6^r orders give it, p = ways / 6^r,
+//   now: target right after this throw,
+//   after: the value from there on with the best play (= now when no throw follows), keep: the dice kept then.
+export function breakdown(f, { kept, rollsLeft }) {
+  const K = [...kept].sort();
+  const r = 5 - K.length;
+  const total = 6 ** r;
+  const L = rollsLeft - 1; // throws left after the next one
+  const s = solver(f);
+  const rows = outcomes(r).map((o) => {
+    const hand = merge(K, o.add);
+    const now = f(hand);
+    let after = now, keep = null;
+    if (L > 0) {
+      let best = -Infinity;
+      for (const Kk of keeps(hand)) {
+        const v = s.W(Kk, L - 1);
+        if (v > best + 1e-12 || (Math.abs(v - best) < 1e-12 && Kk.length > (keep ? keep.length : -1))) { best = v; keep = Kk; }
+      }
+      after = best;
+    }
+    return { add: o.add, ways: Math.round(o.p * total), p: o.p, hand, now, after, keep };
+  });
+  return { K, r, total, L, rows };
+}
+
+export function choose(n, k) {
+  let c = 1;
+  for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i;
+  return Math.round(c);
+}

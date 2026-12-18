@@ -275,6 +275,7 @@ export function createEngine({ tray, settings, showHint }) {
       return s;
     }
     function placeIdle(die, index, total) {
+      if (die.lockUntil) unlockTurn(die);
       const slot = rollSlot(index, total || MAX_DICE);
       die.body.position.set(slot.x, DIE_HALF + 0.02, slot.z);
       die.body.velocity.set(0, 0, 0);
@@ -286,6 +287,7 @@ export function createEngine({ tray, settings, showHint }) {
     }
 
     function launchDie(die, index, total) {
+      if (die.lockUntil) unlockTurn(die);
       const preset = SPEED_PRESETS[settings.speed] || SPEED_PRESETS.normal;
       const slot = rollSlot(index, total);
       die.body.wakeUp();
@@ -535,6 +537,13 @@ export function createEngine({ tray, settings, showHint }) {
     let lastShakeAt = 0;
     let shakeVisualStart = 0;
     const SPREAD_RANGE = 1.8, WALL_RANGE = 1.1, SPREAD_SPEED = 2.4, MAX_SLIDE = 2.6;
+    const FLAT_MAX_SLIDE = 1.1, FLAT_LOCK_MS = 900;
+    function unlockTurn(die) {
+      die.lockUntil = 0;
+      const w = die.body.angularVelocity;
+      w.set(0, w.y, 0);
+      die.body.angularFactor.set(1, 1, 1);
+    }
     function shakeTray(onlyDice) {
       if (!api.rolling || paused) return;
       const now = performance.now();
@@ -570,9 +579,19 @@ export function createEngine({ tray, settings, showHint }) {
       kicks.forEach(({ die, vx, vz, leaning }) => {
         const b = die.body;
         b.wakeUp();
-        b.velocity.set(vx, leaning ? 1.8 : 1.1, vz);
-        if (leaning) b.angularVelocity.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2);
-        else b.angularVelocity.set(0, 0, 0);
+        if (leaning) {
+          b.velocity.set(vx, 1.8, vz);
+          b.angularVelocity.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2);
+        } else {
+          // A die lying flat must keep its number: it only slides a little, and for a moment it can
+          // turn around the vertical axis only, so a bump cannot tip it over.
+          const sp = Math.hypot(vx, vz);
+          const k = sp > FLAT_MAX_SLIDE ? FLAT_MAX_SLIDE / sp : 1;
+          b.velocity.set(vx * k, 0.25, vz * k);
+          b.angularVelocity.set(0, 0, 0);
+          b.angularFactor.set(0, 1, 0);
+          die.lockUntil = now + FLAT_LOCK_MS;
+        }
       });
       if (!onlyDice) navigator.vibrate?.(40);
     }
@@ -668,6 +687,8 @@ export function createEngine({ tray, settings, showHint }) {
       if (!paused) {
         const dt = Math.min(clock.getDelta(), 1 / 30) * (SPEED_PRESETS[settings.speed] || SPEED_PRESETS.normal).timeScale;
         world.step(1 / 60, dt, 8);
+        const nowMs = performance.now();
+        dicePool.forEach((die) => { if (die.lockUntil && nowMs > die.lockUntil) unlockTurn(die); });
         if (api.rolling) {
           let anyReset = false;
           throwDiceList.forEach((die, i) => {

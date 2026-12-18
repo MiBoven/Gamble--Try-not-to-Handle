@@ -1,5 +1,9 @@
 # Changelog
 
+### 0.13.0 — 2026-12-18 — Gentler shake, how chances are computed
+- Shaking the tray no longer turns dice that already lie flat: they only slide a little, and for a moment they can turn around the upright axis only, so a bump cannot tip them onto another number; only leaning or stacked dice get the full jolt
+- *Chances*: tap any number (next throw, end of the turn, best choice, expected points) to see how it is computed — the formula with the numbers put in (favourable / all orders, the binomial distribution for ones to sixes and for a number already kept), and a table of every result of the next throw with its chance, the dice kept after it and its share of the total
+
 ### 0.12.0 — 2026-12-18 — Chances in Yacht
 - *Chances* above the score sheet: for every watched row the exact chance (no simulation) of reaching it with the next throw and by the end of the turn — with the dice chosen now, then playing on as well as possible — and, when other dice would be better, the chance if those were kept now (and which ones); plus the points to expect
 - Ones to sixes: choose how many are needed (at least 1 to 5); three/four of a kind and Yacht: any number, or the number you already keep

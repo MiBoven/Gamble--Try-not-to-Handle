@@ -16,7 +16,7 @@ Physically simulated 3D dice, statistics of every throw and dice games — entir
 - **1 to 20 dice at once** (default: 1) with a slider and −/+ buttons — the tray grows with the number of dice
 - With 7 or more dice the result in the tray is shortened to how often each number came up plus the sum; every die is still listed in the result card
 - Dice spawn on a spaced grid; a die that flies off the tray is re-rolled with a short notice
-- **Shake the tray**: tap or click the rim, or shake your phone, when a die leans against a wall or another die; dice that lie flat keep their number (after 4 seconds the stuck dice get a nudge by themselves)
+- **Shake the tray**: tap or click the rim, or shake your phone, when a die leans against a wall or another die; dice that lie flat keep their number — for a moment they cannot tip at all (after 4 seconds the stuck dice get a nudge by themselves)
 - **Stacked dice**: a die lying flat on another one is counted, a notice offers *Roll again* (the stacked throw then leaves the statistics)
 - **Cancel a throw**: while rolling, the Throw button becomes *Abort*
 - **Pip mode** 1–6 or 1–3 (doubled, like a D3)
@@ -35,7 +35,7 @@ Physically simulated 3D dice, statistics of every throw and dice games — entir
 - 1 to 6 players taking turns on one device; names are remembered
 - Up to three throws per turn: tap dice in the tray, or their sorted numbers at the bottom of the tray, to choose them (they get a frame). *Settings → Games* decides whether tapped dice are thrown again (default) or kept. Dice not thrown again stand at the left edge behind a line and can still be chosen later
 - Score sheet: points the dice would give in every free row, a box to **watch** rows, tap a number and *Enter* after any throw; with several players only the current one is shown, *All players* scrolls sideways with the row names fixed
-- **Chances** for every watched row, computed exactly: next throw, by the end of the turn (current choice, then best play), best choice now (with the dice to keep), expected points; ones to sixes with "at least 1–5", three/four of a kind and Yacht for any number or the number kept; dice can be tapped in the window
+- **Chances** for every watched row, computed exactly: next throw, by the end of the turn (current choice, then best play), best choice now (with the dice to keep), expected points; ones to sixes with "at least 1–5", three/four of a kind and Yacht for any number or the number kept; dice can be tapped in the window; tap any number to see how it is computed (formula with the numbers put in, binomial distribution where it applies, table of every result of the next throw)
 - Every game is saved after each step and can be continued later; at the end a ranking and notes; **Played games** lists every game (opens to notes — editable any time —, the full sheet, continue, delete) and exports them as JSON
 
 ### General

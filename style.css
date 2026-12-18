@@ -500,13 +500,41 @@ textarea {
 .segment.small button { padding: 6px 8px; font-size: 12.5px; }
 .c-what { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
 .c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.c-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; }
+.c-cell {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px;
+  font: inherit; color: var(--text); text-align: left; position: relative;
+}
+button.c-cell, button.c-exp { cursor: pointer; }
+button.c-cell::after, button.c-exp::after { content: "ƒ"; position: absolute; top: 7px; right: 9px; font-size: 12px; font-style: italic; color: var(--text-secondary); font-family: Georgia, serif; }
+button.c-cell:hover, button.c-exp:hover { border-color: var(--accent); }
+.c-cell.open, .c-exp.open { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .c-cell span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 .c-cell strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 .c-cell strong.ok { color: #2f9e5b; }
 .c-cell small { font-size: 11px; color: var(--text-secondary); line-height: 1.3; }
 .c-cell.better { grid-column: 1 / -1; border-color: var(--accent); }
-.c-exp { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 13px; }
+.c-exp {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 13px; width: 100%;
+  font-family: inherit; color: var(--text); text-align: left; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 26px 9px 10px; position: relative;
+}
 .c-exp span { color: var(--text-secondary); font-weight: 600; }
 .c-exp strong { font-size: 17px; }
 .c-exp small { color: var(--text-secondary); font-size: 11.5px; flex-basis: 100%; }
+
+/* The way to a number */
+.x-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px dashed var(--accent); font-size: 13px; line-height: 1.5; }
+.x-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; color: var(--accent); }
+.x-box p { margin: 6px 0; }
+.x-note { color: var(--text-secondary); font-size: 12px; }
+.x-formula {
+  font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif; font-size: 14.5px; line-height: 1.7;
+  background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin: 6px 0; overflow-x: auto; white-space: nowrap;
+}
+.x-formula sup, .x-formula sub { font-size: 70%; }
+.x-table-wrap { max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin: 6px 0; }
+.x-table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.x-table th, .x-table td { padding: 4px 7px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.x-table th:first-child, .x-table td:first-child { text-align: left; }
+.x-table thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--text-secondary); font-weight: 600; }
+.x-table tfoot th { position: sticky; bottom: 0; background: var(--surface-2); font-weight: 800; }

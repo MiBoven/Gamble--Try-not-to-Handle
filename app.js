@@ -9,7 +9,7 @@ import { initStats } from './js/stats.js';
 import { initGames } from './js/games.js';
 import { initYacht } from './js/yacht.js';
 
-export const VERSION = '0.12.0';
+export const VERSION = '0.13.0';
 window.GAMBLE_VERSION = VERSION;
 
 initUI(VERSION);
