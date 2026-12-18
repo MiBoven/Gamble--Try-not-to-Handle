@@ -1,5 +1,9 @@
 # Changelog
 
+### 0.7.0 — 2026-12-18 — Gentle shake, stacked dice
+- Shaking the tray no longer re-rolls the dice: each die hops a little and slides away from its neighbours and from the walls, without spin, so dice that lie flat keep their number; a leaning die loses its support and falls flat
+- Dice lying on top of other dice: their top number is counted, and a notice in the tray says so, with *Roll again* — the stacked throw is then taken out of the statistics
+
 ### 0.6.0 — 2026-12-17 — Up to 20 dice
 - *Number of dice*: 1 to 20, with a slider and −/+ buttons instead of five buttons
 - The tray grows with the number of dice (6 × 6 up to 5 dice, 10.5 × 10.5 for 20), and the camera, the shadows and the off-the-tray check grow with it

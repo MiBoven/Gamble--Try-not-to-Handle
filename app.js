@@ -4,7 +4,7 @@
 // SETUP: see README.md for the vendor/ file layout.
 // The die model lives in ./models/D6.glb.
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Theme, menu, modals, toast (work even if Three.js/Cannon-es fail to load) ----------
@@ -90,6 +90,7 @@ const FLAT_DOT = 0.9;          // top face must point this close to straight up 
 const AUTO_SHAKE_MS = 4000;    // a stuck die gets a shake by itself after this long
 const SHAKE_COOLDOWN_MS = 500;
 const SHAKE_VISUAL_MS = 420;
+const STACKED_Y = DIE_HALF + 0.35; // a die whose centre is this high lies on top of another one
 
 const SPEED_PRESETS = {
   slow: { timeScale: 0.55, impulseMul: 0.7 },
@@ -125,6 +126,9 @@ const resultCard = document.getElementById('resultCard');
 const diceValuesEl = document.getElementById('diceValues');
 const diceSumEl = document.getElementById('diceSum');
 const sceneResult = document.getElementById('sceneResult');
+const stackNotice = document.getElementById('stackNotice');
+const stackNoticeText = document.getElementById('stackNoticeText');
+const stackRerollBtn = document.getElementById('stackRerollBtn');
 const canvas = document.getElementById('scene');
 const trayWrap = document.querySelector('.tray-wrap');
 const statsToggle = document.getElementById('statsToggle');
@@ -137,6 +141,7 @@ const statsResetBtn = document.getElementById('statsResetBtn');
 function hideResults() {
   resultCard.style.display = 'none';
   sceneResult.hidden = true;
+  stackNotice.hidden = true;
 }
 
 let hintTimer = null;
@@ -210,10 +215,21 @@ function saveStats() {
   localStorage.setItem(STATS_KEY, JSON.stringify(statsData));
 }
 
+let lastRecorded = null; // values of the last throw counted, so a stacked throw can be taken back
 function recordStats(physicalValues) {
   statsData.totalThrows += 1;
   statsData.totalDice += physicalValues.length;
   physicalValues.forEach((v) => { statsData.counts[v] = (statsData.counts[v] || 0) + 1; });
+  lastRecorded = physicalValues.slice();
+  saveStats();
+  renderStats();
+}
+function unrecordLastStats() {
+  if (!lastRecorded) return;
+  statsData.totalThrows = Math.max(0, statsData.totalThrows - 1);
+  statsData.totalDice = Math.max(0, statsData.totalDice - lastRecorded.length);
+  lastRecorded.forEach((v) => { statsData.counts[v] = Math.max(0, (statsData.counts[v] || 0) - 1); });
+  lastRecorded = null;
   saveStats();
   renderStats();
 }
@@ -247,6 +263,7 @@ statsToggle.addEventListener('click', () => {
 statsResetBtn.addEventListener('click', () => {
   if (!confirm('Reset all statistics? This cannot be undone.')) return;
   statsData = { totalThrows: 0, totalDice: 0, counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } };
+  lastRecorded = null;
   saveStats();
   renderStats();
 });
@@ -644,6 +661,15 @@ async function boot() {
     window.gambleRenderResults(lastPhysicalValues);
     recordStats(lastPhysicalValues);
     moveCameraOverDice(activeDice);
+
+    // Dice lying flat on top of others were counted, but say so and offer a new throw.
+    const stacked = activeDice.filter((die) => die.body.position.y > STACKED_Y).length;
+    if (stacked) {
+      stackNoticeText.textContent = stacked === 1
+        ? 'A die lies on top of another one — its top number was counted.'
+        : `${stacked} dice lie on top of others — their top numbers were counted.`;
+      stackNotice.hidden = false;
+    }
   }
 
   // ---------- Throw / Cancel / Instant roll ----------
@@ -698,8 +724,14 @@ async function boot() {
   // ---------- Shaking the tray (unsticks dice leaning on a wall or another die) ----------
   let lastShakeAt = 0;
   let shakeVisualStart = 0;
-  // Shakes the whole tray; the automatic shake for a stuck die only nudges the stuck dice,
-  // so with many dice the rest that already lie flat stay put.
+  // A jolt of the tray floor. It does not roll the dice again: each die hops a little and slides
+  // away from its neighbours and from the walls, without spin, so a die that lies flat keeps its
+  // number; a leaning die loses its support and falls flat. The automatic shake for a stuck die
+  // only nudges the stuck dice.
+  const SPREAD_RANGE = 1.8;   // dice closer than this (centre to centre) push each other apart
+  const WALL_RANGE = 1.1;     // dice closer than this to a wall are pushed away from it
+  const SPREAD_SPEED = 2.4;
+  const MAX_SLIDE = 2.6;
   function shakeTray(onlyDice) {
     if (!rolling || paused) return;
     const now = performance.now();
@@ -708,20 +740,42 @@ async function boot() {
     shakeVisualStart = now;
     settleStreak = 0;
     stuckSince = 0;
-    (onlyDice || dicePool.slice(0, diceCount)).forEach((die) => {
+    const all = dicePool.slice(0, diceCount);
+    const inner = traySize / 2 - DIE_HALF; // farthest a die centre can be from the middle
+    const kicks = (onlyDice || all).map((die) => {
+      const p = die.body.position;
+      let px = 0;
+      let pz = 0;
+      all.forEach((other) => {
+        if (other === die) return;
+        let dx = p.x - other.body.position.x;
+        let dz = p.z - other.body.position.z;
+        let d = Math.hypot(dx, dz);
+        if (d >= SPREAD_RANGE) return;
+        if (d < 0.05) { const a = Math.random() * Math.PI * 2; dx = Math.cos(a); dz = Math.sin(a); d = 1; } // exactly on top
+        else { dx /= d; dz /= d; }
+        px += dx * (SPREAD_RANGE - d);
+        pz += dz * (SPREAD_RANGE - d);
+      });
+      px -= Math.max(0, p.x - (inner - WALL_RANGE)) - Math.max(0, -(inner - WALL_RANGE) - p.x);
+      pz -= Math.max(0, p.z - (inner - WALL_RANGE)) - Math.max(0, -(inner - WALL_RANGE) - p.z);
+      let vx = px * SPREAD_SPEED;
+      let vz = pz * SPREAD_SPEED;
+      const speed = Math.hypot(vx, vz);
+      if (speed > MAX_SLIDE) { vx *= MAX_SLIDE / speed; vz *= MAX_SLIDE / speed; }
+      const leaning = getTop(die.body.quaternion).dot < FLAT_DOT || p.y > STACKED_Y;
+      return { die, vx, vz, leaning };
+    });
+    // Apply after measuring, so every die is pushed from where the dice were before the jolt.
+    kicks.forEach(({ die, vx, vz, leaning }) => {
       const b = die.body;
       b.wakeUp();
-      // A hop up, drifting a little towards the middle so nothing jumps over the wall.
-      b.velocity.set(
-        b.velocity.x - b.position.x * 0.35 + (Math.random() - 0.5) * 1.0,
-        b.velocity.y + 2.2 + Math.random() * 0.8,
-        b.velocity.z - b.position.z * 0.35 + (Math.random() - 0.5) * 1.0
-      );
-      b.angularVelocity.set(
-        b.angularVelocity.x + (Math.random() - 0.5) * 6,
-        b.angularVelocity.y + (Math.random() - 0.5) * 6,
-        b.angularVelocity.z + (Math.random() - 0.5) * 6
-      );
+      b.velocity.set(vx, leaning ? 1.8 : 1.1, vz);
+      if (leaning) {
+        b.angularVelocity.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2);
+      } else {
+        b.angularVelocity.set(0, 0, 0);
+      }
     });
     if (!onlyDice) navigator.vibrate?.(40);
   }
@@ -778,6 +832,14 @@ async function boot() {
     if (rolling) { requestAbort(); return; }
     if (instantThrowToggle.checked) { doInstantThrow(); return; }
     startPhysicalThrow();
+  });
+
+  // New throw after dice landed on top of each other: the stacked result leaves the statistics.
+  stackRerollBtn.addEventListener('click', () => {
+    if (rolling) return;
+    unrecordLastStats();
+    if (instantThrowToggle.checked) doInstantThrow();
+    else startPhysicalThrow();
   });
 
   // ---------- Animation loop ----------

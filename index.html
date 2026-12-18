@@ -64,6 +64,10 @@
   <p class="loading" id="loadingMsg">Loading dice model…</p>
   <p class="hint-banner" id="hintBanner" style="display:none;"></p>
   <div class="scene-result" id="sceneResult" hidden aria-hidden="true"></div>
+  <div class="scene-notice" id="stackNotice" role="status" hidden>
+    <span id="stackNoticeText"></span>
+    <button type="button" id="stackRerollBtn">Roll again</button>
+  </div>
 </div>
 
 <button id="throwBtn" disabled>Throw</button>
@@ -149,7 +153,8 @@
       <p>The result is shown in the tray and below the buttons.</p>
     </details>
     <details><summary>Shaking the tray</summary>
-      <p>Sometimes a die gets stuck leaning against a wall or another die. The roll then waits: <strong>tap or click the rim of the tray</strong>, or <strong>shake your phone</strong>, and the tray gives a little jolt so the dice settle flat. If nothing happens for a few seconds, the tray shakes by itself.</p>
+      <p>Sometimes a die gets stuck leaning against a wall or another die. The roll then waits: <strong>tap or click the rim of the tray</strong>, or <strong>shake your phone</strong>, and the tray gives a little jolt. It does not roll the dice again: they hop a little, are pushed apart and away from the walls, and dice that already lie flat keep their number. If nothing happens for a few seconds, the stuck die gets a nudge by itself.</p>
+      <p>If a die ends up lying flat on top of another one, its top number is counted and a notice says so. <strong>Roll again</strong> in that notice throws all dice once more; the stacked result is then taken out of the statistics.</p>
     </details>
     <details><summary>Options</summary>
       <p><strong>Number of dice</strong>: 1 to 20 at once — the tray grows with the number of dice. With more than 6 dice the tray shows how often each number came up and the sum; every single die is listed under the buttons. <strong>Roll speed</strong>: Slow, Normal or Fast — changes how hard the dice are thrown and how fast the roll plays. <strong>Instant roll</strong> skips the animation and shows the result at once. <strong>Camera moves over dice</strong> glides the view above the dice after the roll, far enough out to see them all.</p>

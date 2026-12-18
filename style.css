@@ -171,6 +171,16 @@ button.icon.small svg { width: 16px; height: 16px; }
 .scene-result .sr-die small { font-weight: 600; font-size: 11px; color: #5a5a58; margin-left: 3px; }
 .scene-result .sr-die.sr-count small { font-size: 12px; color: #3a3a38; }
 .scene-result .sr-sum { font-weight: 700; font-size: 16px; margin-left: 4px; }
+.scene-notice {
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 20px);
+  background: rgba(0,0,0,.7); color: #fff; font-size: 12.5px; line-height: 1.35;
+  padding: 6px 6px 6px 12px; border-radius: 14px;
+}
+.scene-notice button {
+  flex: none; background: var(--accent); color: var(--accent-text); border: none; border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+}
 @keyframes scene-result-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 .collapse-toggle {
