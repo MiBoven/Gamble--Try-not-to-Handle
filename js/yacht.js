@@ -185,7 +185,7 @@ export function initYacht({ engine, tray, openProbabilities }) {
     const tu = turn();
     const cur = tu.player;
     const multi = game.players.length > 1;
-    const cols = showAll || !multi ? game.players.map((p, i) => i) : [cur];
+    const cols = showAll || !multi || game.finishedAt ? game.players.map((p, i) => i) : [cur];
     $('ySheetToggle').hidden = !multi || !!game.finishedAt;
     $('ySheetToggle').textContent = showAll ? t('y.showOne', { name: playerName() }) : t('y.showAll');
     const live = !game.finishedAt && tu.rolls > 0 && !engine.rolling;

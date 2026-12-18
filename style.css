@@ -453,3 +453,27 @@ textarea {
 }
 .end-btns { display: flex; gap: 8px; margin-top: 10px; }
 .end-btns .ghost-btn { text-align: center; text-decoration: none; display: block; }
+
+/* Played games */
+.hist-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hist { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+.hist.open { border-color: var(--accent); }
+.hist-head {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: none; border: none;
+  color: var(--text); text-align: left; cursor: pointer; font-family: inherit;
+}
+.hist-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hist-date { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.hist-who { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; font-weight: 600; }
+.hist-who small { color: var(--text-secondary); font-weight: 600; }
+.hist-who .win::before { content: "★ "; color: #e2b23c; }
+.hist-note { color: var(--text-secondary); font-size: 14px; }
+.hist-body { padding: 2px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.hist-body .sub-label { margin: 8px 0 0; }
+.link-as-btn { text-align: center; text-decoration: none; display: block; }
+.mini-sheet { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mini-sheet th, .mini-sheet td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+.mini-sheet tbody th { text-align: left; font-weight: 500; color: var(--text-secondary); position: sticky; left: 0; background: var(--surface-2); }
+.mini-sheet thead th { font-weight: 700; }
+.mini-sheet tr.sub th, .mini-sheet tr.sub td { font-weight: 700; color: var(--text); }
+.mini-sheet tr.grand th, .mini-sheet tr.grand td { font-weight: 800; color: var(--text); font-size: 13.5px; border-bottom: none; }

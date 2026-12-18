@@ -1,5 +1,11 @@
 # Changelog
 
+### 0.11.0 — 2026-12-18 — Played games
+- *Played games* on the games page: every game with its date, players and points (★ for the winner, a pen when it has notes, *in progress* for games not finished yet)
+- Tap a game to open it: the notes can be written or changed at any time (saved automatically), the full score sheet of all players, *Continue* for a game in progress, *Delete game* (its throws stay in the statistics)
+- *Export games (JSON)*: every game with players, rows, totals and notes
+- At the end of a game the score sheet shows every player
+
 ### 0.10.0 — 2026-12-18 — Games: Yacht
 - *Games* page with the first game, **Yacht** (the classic five-dice game: ones to sixes with a 35 bonus from 63, three and four of a kind, full house, small and large straight, Yacht, chance; the Yacht counts once, a second one has to go elsewhere or a row is struck)
 - New game with 1 to 6 players taking turns on this device; names are remembered
