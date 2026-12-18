@@ -3,6 +3,7 @@ import { t, addStrings, onLangChange } from './i18n.js';
 import { $, settings, onSettingChange, toast } from './ui.js';
 import * as db from './db.js';
 import { ROWS, UPPER, BONUS_AT, score, totals, isComplete } from './yacht-rules.js';
+import { initChances } from './yacht-chances.js';
 
 addStrings({
   en: {
@@ -77,7 +78,7 @@ function freshTurn(player) {
   return { player, rolls: 0, values: [1, 2, 3, 4, 5], kept: [false, false, false, false, false], watch: [], chosen: null };
 }
 
-export function initYacht({ engine, tray, openProbabilities }) {
+export function initYacht({ engine, tray }) {
   const sceneResult = tray.querySelector('.scene-result');
   const throwBtn = $('yThrow');
   const enterBtn = $('yEnter');
@@ -89,6 +90,12 @@ export function initYacht({ engine, tray, openProbabilities }) {
   let busy = false;
 
   const turn = () => game.turn;
+  const openProbabilities = initChances({
+    state: () => ({ game, turn: game?.turn, thrown: nextThrown(), sheet: game ? sheetOf() : {}, selected }),
+    toggleDie: (i) => toggleDie(i),
+    rowName,
+  });
+  $('yProbBtn').onclick = () => openProbabilities.open();
   const playerName = (i = turn().player) => game.players[i].name;
   const sheetOf = (i = turn().player) => game.scores[i];
   const save = () => db.putGame(game).catch((e) => console.error(e));
@@ -188,6 +195,9 @@ export function initYacht({ engine, tray, openProbabilities }) {
     const cols = showAll || !multi || game.finishedAt ? game.players.map((p, i) => i) : [cur];
     $('ySheetToggle').hidden = !multi || !!game.finishedAt;
     $('ySheetToggle').textContent = showAll ? t('y.showOne', { name: playerName() }) : t('y.showAll');
+    $('yProbBtn').hidden = !!game.finishedAt;
+    const nWatch = tu.watch.filter((r) => sheetOf(cur)[r] == null).length;
+    $('yProbBtn').textContent = `${t('c.btn')}${nWatch ? ` (${nWatch})` : ''}`;
     const live = !game.finishedAt && tu.rolls > 0 && !engine.rolling;
     const head = `<thead><tr><th class="c-row" colspan="2"></th>${cols.map((i) => `<th class="c-p${i === cur && !game.finishedAt ? ' current' : ''}">${esc(game.players[i].name)}</th>`).join('')}</tr></thead>`;
     const rowHtml = (r) => {

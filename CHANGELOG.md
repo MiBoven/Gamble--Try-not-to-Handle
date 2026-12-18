@@ -1,5 +1,11 @@
 # Changelog
 
+### 0.12.0 — 2026-12-18 — Chances in Yacht
+- *Chances* above the score sheet: for every watched row the exact chance (no simulation) of reaching it with the next throw and by the end of the turn — with the dice chosen now, then playing on as well as possible — and, when other dice would be better, the chance if those were kept now (and which ones); plus the points to expect
+- Ones to sixes: choose how many are needed (at least 1 to 5); three/four of a kind and Yacht: any number, or the number you already keep
+- The dice can be tapped right in the window; every change (a die back into the cup, another row watched) updates the chances at once
+- Help covers statistics and Yacht, in English and German; README and the Michels Apps description updated
+
 ### 0.11.0 — 2026-12-18 — Played games
 - *Played games* on the games page: every game with its date, players and points (★ for the winner, a pen when it has notes, *in progress* for games not finished yet)
 - Tap a game to open it: the notes can be written or changed at any time (saved automatically), the full score sheet of all players, *Continue* for a game in progress, *Delete game* (its throws stay in the statistics)

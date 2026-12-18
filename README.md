@@ -1,32 +1,45 @@
 # Gamble — Try not to Handle
 
-A physically simulated 3D dice roller that runs entirely in your browser. No files are ever uploaded to a server.
+Physically simulated 3D dice, statistics of every throw and dice games — entirely in your browser. Nothing is ever uploaded to a server.
 
 **Live at:** [gamble.michels.world](https://gamble.michels.world)
 
 ## Features
 
-- Real 3D dice, rendered with Three.js and simulated with the Cannon-es physics engine — dice actually tumble, bounce off the tray walls, collide with each other, and settle
-- The 3D tray sits at the very top of the page with the Throw button right below it, so rolling the default single die never requires scrolling
-- Roll **1 to 20 dice at once** (default: 1) with a slider and −/+ buttons directly under the Throw button — the tray grows with the number of dice so they have room to roll
-- With 7 or more dice the result in the tray is shortened to how often each number came up plus the sum, so it never covers the dice; every die is still listed in the result card
-- Dice spawn on a spaced grid (never inside one another), and if one somehow flies off the tray it's automatically re-rolled with a short on-screen notice instead of getting lost
-- **Roll speed**: Slow / Normal / Fast — changes both the throw strength and how fast the simulation plays out
-- **Instant roll**: an option to skip the physics animation entirely and get a result immediately (still fair, still shown on the die visually)
-- **Camera moves over the dice after the roll**: on by default, animates the camera to a top-down view centered on the dice once they settle, high enough to keep every die in view — this runs independently of the roll finishing, so it never delays being able to throw again
-- The result is shown in the tray itself as well as in the result card
-- **Shake the tray**: a die that leans against a wall or another die holds the roll; tap or click the tray's rim or shake your phone. The shake does not re-roll: dice hop a little and are pushed apart and away from the walls without spin, so flat dice keep their number (after 4 seconds the stuck dice get a nudge by themselves)
-- **Stacked dice**: if a die ends up lying flat on another one, its top number is counted and a notice in the tray says so, with a *Roll again* button — the stacked throw is then taken out of the statistics
-- **Cancel a throw**: while dice are rolling, the Throw button turns into an "Abort" button; tapping it pauses the roll and asks for confirmation before resetting
-- **Pip mode** toggle:
-  - **1–6**: standard die, each number appears once
-  - **1–3 (doubled)**: each number 1–3 appears twice (physical roll shown in parentheses next to the counted value) — effectively a D3
-- Automatic face-up detection: after the dice come to rest, the app compares each die's actual 3D orientation against the die model's known geometry to read off the correct number — no manual reading needed
-- Sum of all rolled dice shown alongside the individual results
-- **Statistics** (collapsible section): tracks every physical face rolled across the session (independent of pip mode and instant/animated mode), shown as a bar per number 1–6, persisted in `localStorage` so it survives reloads, with a reset button
-- Placeholder section for **Players** (UI only for now — functionality comes in a later version)
-- You're warned before an accidental reload/navigation discards unsaved statistics
-- Dark mode by default, light mode in the menu; Help and About in the menu, fullscreen button
+### Start page
+- Three areas: **Roll dice**, **Statistics**, **Games**; the logo leads back, the browser's back button works between the pages
+- **English and German**: *DE/EN* next to the menu (the bold one is active), key **T** switches; English is the default
+- **Pin the tray**: the pin in the tray's corner keeps the tray and its buttons at the top of the screen while the page scrolls
+
+### Roll dice
+- Real 3D dice, rendered with Three.js and simulated with the Cannon-es physics engine — dice tumble, bounce off the tray walls, collide with each other, and settle
+- **1 to 20 dice at once** (default: 1) with a slider and −/+ buttons — the tray grows with the number of dice
+- With 7 or more dice the result in the tray is shortened to how often each number came up plus the sum; every die is still listed in the result card
+- Dice spawn on a spaced grid; a die that flies off the tray is re-rolled with a short notice
+- **Shake the tray**: tap or click the rim, or shake your phone, when a die leans against a wall or another die; dice that lie flat keep their number (after 4 seconds the stuck dice get a nudge by themselves)
+- **Stacked dice**: a die lying flat on another one is counted, a notice offers *Roll again* (the stacked throw then leaves the statistics)
+- **Cancel a throw**: while rolling, the Throw button becomes *Abort*
+- **Pip mode** 1–6 or 1–3 (doubled, like a D3)
+- **Settings** (menu): roll speed Slow/Normal/Fast, instant roll without animation, camera moves over the dice after a free roll
+
+### Statistics
+- Every throw is saved with date and time (IndexedDB): free rolls and throws in games, with the number of dice, source, game and player
+- Filters: period (all time, today, 7/30 days, this year, custom from–to), last 10/100/1000 throws, dice per throw (e.g. only 3× D6), source (free rolling / a game), player
+- Key figures, how often each number came up against a fair die, sums of the dice against their exact chance, throws over time (hour/day/month), records
+- **Is the die fair?** — χ² test (5 degrees of freedom, exact p-value) with a plain-language answer
+- Every chart shows its numbers on hover/tap and as a table
+- **JSON export** of the raw throws or a summary, for the filters chosen; **import** of a throws file (only new throws are added); delete all throws
+
+### Games: Yacht
+- The classic five-dice game: ones to sixes (bonus 35 from 63), three and four of a kind, full house (25), small (30) and large straight (40), Yacht (50, counts once — no extra bonus), chance; striking a row gives 0
+- 1 to 6 players taking turns on one device; names are remembered
+- Up to three throws per turn: tap dice in the tray, or their sorted numbers at the bottom of the tray, to choose them (they get a frame). *Settings → Games* decides whether tapped dice are thrown again (default) or kept. Dice not thrown again stand at the left edge behind a line and can still be chosen later
+- Score sheet: points the dice would give in every free row, a box to **watch** rows, tap a number and *Enter* after any throw; with several players only the current one is shown, *All players* scrolls sideways with the row names fixed
+- **Chances** for every watched row, computed exactly: next throw, by the end of the turn (current choice, then best play), best choice now (with the dice to keep), expected points; ones to sixes with "at least 1–5", three/four of a kind and Yacht for any number or the number kept; dice can be tapped in the window
+- Every game is saved after each step and can be continued later; at the end a ranking and notes; **Played games** lists every game (opens to notes — editable any time —, the full sheet, continue, delete) and exports them as JSON
+
+### General
+- Dark mode by default, light mode in the menu; Help and About; fullscreen button
 - Installable and works offline after the first visit
 - Mobile-first layout
 - 100% client-side: no backend, no analytics, nothing ever leaves the device
@@ -81,9 +94,20 @@ The app shows a specific error message on-screen if either the library files or 
 
 ## Files
 
-- `index.html` — markup, UI, Help and About
+- `index.html` — markup: start page, pages, dialogs, Help and About (English and German)
 - `style.css` — all styling
-- `app.js` — menu, theme, Three.js scene, Cannon-es physics, dice pool, face detection
+- `app.js` — entry: pages (hash routing), the tray moved into the page that shows it, pin
+- `js/i18n.js` — English/German strings, *T* shortcut
+- `js/ui.js` — menu, theme, language, modals, toast, settings
+- `js/db.js` — IndexedDB storage of throws and games
+- `js/dice.js` — the dice engine: Three.js scene, Cannon-es physics, face detection, shaking, game mode (kept dice, frames, tapping dice)
+- `js/roll.js` — free rolling
+- `js/stats.js` — statistics board, fairness test, export/import
+- `js/games.js` — games page, new game, played games
+- `js/yacht.js` — Yacht: turns, score sheet, end of game
+- `js/yacht-rules.js` — Yacht rows and scoring
+- `js/yacht-prob.js` — exact chances (dynamic programming over all kept dice and throws)
+- `js/yacht-chances.js` — the *Chances* window
 - `sw.js` — service worker (offline)
 - `manifest.json`, `meta.json`, `_headers`, `netlify.toml` — app manifest, Michels Apps entry, headers
 - `icons/`, `favicon.ico` — logo and icons
@@ -113,11 +137,10 @@ The app shows a specific error message on-screen if either the library files or 
 
 ## Roadmap
 
-- "Epic" camera mode: instead of only moving the camera after the dice settle, slow the dice down during their final tumble and have the camera swoop in and orbit above them as they finish
+- More games
+- "Epic" camera mode: slow the dice down during their final tumble and have the camera swoop in and orbit above them
 - More die types: D4, D10 (1–10 / 0–9 / 1–5 doubled), D12, D20, D50, D100
 - Coin flip (heads/tails, 0/1 binary)
-- Named players, each able to submit their own roll
-- Richer statistics (roll history over time, per-player breakdown once players exist)
 
 ## Browser support
 

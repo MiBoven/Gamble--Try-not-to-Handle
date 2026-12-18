@@ -477,3 +477,36 @@ textarea {
 .mini-sheet thead th { font-weight: 700; }
 .mini-sheet tr.sub th, .mini-sheet tr.sub td { font-weight: 700; color: var(--text); }
 .mini-sheet tr.grand th, .mini-sheet tr.grand td { font-weight: 800; color: var(--text); font-size: 13.5px; border-bottom: none; }
+
+/* Chances */
+#yProbBtn { margin-left: auto; }
+.c-dice { display: flex; justify-content: center; gap: 8px; margin: 0 0 6px; }
+.c-die {
+  width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--border); background: #c9cdc9; color: #1a1a1a;
+  font: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
+}
+.c-die.thrown { background: #f4f4f2; box-shadow: 0 0 0 1px var(--text-secondary) inset; }
+.c-die.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
+.c-die:disabled { cursor: default; }
+.c-none { font-size: 14px; color: var(--text-secondary); text-align: center; padding: 14px 6px; }
+.ch-row { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 12px 0; background: var(--surface-2); }
+.ch-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.ch-row-head strong { font-size: 15.5px; }
+.ch-row-head span { font-size: 12.5px; color: var(--text-secondary); }
+.ch-row-head b { color: var(--text); }
+.c-opts { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.c-opts-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; flex: none; }
+.c-opts .segment { flex: 1; flex-wrap: wrap; }
+.segment.small button { padding: 6px 8px; font-size: 12.5px; }
+.c-what { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+.c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; }
+.c-cell span { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.c-cell strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.c-cell strong.ok { color: #2f9e5b; }
+.c-cell small { font-size: 11px; color: var(--text-secondary); line-height: 1.3; }
+.c-cell.better { grid-column: 1 / -1; border-color: var(--accent); }
+.c-exp { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 13px; }
+.c-exp span { color: var(--text-secondary); font-weight: 600; }
+.c-exp strong { font-size: 17px; }
+.c-exp small { color: var(--text-secondary); font-size: 11.5px; flex-basis: 100%; }
